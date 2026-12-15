@@ -9,6 +9,7 @@ count the same hours. PPD > 20 % is |PMV| > 0.85 (PPD = 100 - 95 exp(-0.03353 PM
 """
 from functools import partial
 
+import numpy as np
 from bdopt import FunctionReader
 
 ZONES = ["Flat2:Zona1", "Flat2:Zona2", "Flat2:Zona3", "Flat2:Zona4"]
@@ -41,7 +42,7 @@ def pmv_share(run, low, high, absolute=False):
     """Share of the person-hours (thermostat on) with low < PMV <= high (|PMV| if absolute)."""
     def inside(zone):
         pmv = run.variable("People " + zone, PMV, "Hourly")
-        pmv = pmv.abs() if absolute else pmv
+        pmv = np.abs(pmv) if absolute else pmv           # run.variable gives a numpy array
         return (pmv > low) & (pmv <= high)
     return _share(run, inside, thermostat_on=True)
 
