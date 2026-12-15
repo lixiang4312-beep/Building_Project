@@ -24,7 +24,7 @@ PPD = "PPD>20% [%]"
 TARGETS = [SCORE, PPD]
 PPD_LIMIT = 20.0                     # a design is feasible when PPD>20% [%] <= PPD_LIMIT
 
-# Rolling LHS: a round passes when every value is <= its limit; it stops after LHS_PASSES passes in a row.
+# Rolling LHS: a round passes when every value is <= its limit; it stops after `passes` passes in a row.
 LHS_LIMITS = pd.Series({
     "Score NMAE [%]": 2.0,
     "Score max error [%]": 5.0,          # % of the mean EnergyPlus score of the batch
@@ -32,10 +32,11 @@ LHS_LIMITS = pd.Series({
     "PPD max error [pp]": 3.0,
     "PPD missed violations": 0,          # predicted feasible, infeasible in EnergyPlus
 })
-LHS_PASSES = 2
+LHS_PASSES = 2                       # default of `passes` (01)
 
 # Rolling search: it stops when the best feasible EnergyPlus score improved by less than SEARCH_IMPROVEMENT %
-# over the last SEARCH_WINDOW rounds and the round passes these checks on its 12 best predicted designs.
+# over the last SEARCH_WINDOW rounds and the last `passes` rounds in a row passed these checks on their 12 best
+# predicted designs (default 1: only the last round, as in 01).
 SEARCH_LIMITS = pd.Series({
     "Score NMAE best [%]": 1.0,
     "Predicted best error [%]": 1.0,     # the design predicted best: |predicted - EnergyPlus| / EnergyPlus
@@ -113,7 +114,8 @@ def lhs_checks(plan, results, ppd_limit=PPD_LIMIT):
     })
 
 
-def rolling_lhs(problem, evaluator, train, folder, max_rounds=8, batch_size=16, seed=0, ppd_limit=PPD_LIMIT):
+def rolling_lhs(problem, evaluator, train, folder, max_rounds=8, batch_size=16, seed=0, ppd_limit=PPD_LIMIT,
+                passes=LHS_PASSES):
     """Each round: predict a fresh LHS batch, simulate it, score the predictions, add it to the training data.
 
     Returns the training data with every simulated round, and one row of checks per round.
@@ -131,8 +133,8 @@ def rolling_lhs(problem, evaluator, train, folder, max_rounds=8, batch_size=16, 
         streak = streak + 1 if passed else 0
         rows.append({"Round": r, "Training designs": len(train), **checks, "Pass": passed})
         train = pd.concat([train, results])
-        print(f"LHS round {r}: {'pass' if passed else 'fail'}, {streak}/{LHS_PASSES} passes in a row", flush=True)
-        if streak >= LHS_PASSES:
+        print(f"LHS round {r}: {'pass' if passed else 'fail'}, {streak}/{passes} passes in a row", flush=True)
+        if streak >= passes:
             break
     history = pd.DataFrame(rows).set_index("Round")
     history.to_csv(Path(folder) / "history.csv")
@@ -190,13 +192,14 @@ def best_feasible(data, ppd_limit=PPD_LIMIT):
     return data.loc[data[PPD] <= ppd_limit, SCORE].min()
 
 
-def rolling_search(problem, evaluator, train, folder, max_rounds=32, seed=0, ppd_limit=PPD_LIMIT, **choice):
+def rolling_search(problem, evaluator, train, folder, max_rounds=32, seed=0, ppd_limit=PPD_LIMIT, passes=1,
+                   **choice):
     """Each round: fit, search the surrogate (NSGA-II), simulate 12 best + 4 uncertain designs, add them.
 
     choice: n_best, n_explore, spacing, pop_size, n_gen (see search_plan).
     Returns the training data with every simulated round, and one row of checks per round.
     """
-    rows, incumbents = [], [best_feasible(train, ppd_limit)]
+    rows, incumbents, streak = [], [best_feasible(train, ppd_limit)], 0
     for r in range(1, max_rounds + 1):
         plan, results = batch(Path(folder) / f"round_{r:02d}",
                               lambda: search_plan(problem, train, r, seed, ppd_limit, **choice), evaluator)
@@ -214,13 +217,14 @@ def rolling_search(problem, evaluator, train, folder, max_rounds=32, seed=0, ppd
         improvement = (100 * (incumbents[-1 - SEARCH_WINDOW] - incumbents[-1]) / incumbents[-1 - SEARCH_WINDOW]
                        if len(incumbents) > SEARCH_WINDOW else np.nan)
         passed = bool((checks <= SEARCH_LIMITS).all()) and feasible >= SEARCH_MIN_FEASIBLE
-        converged = passed and improvement < SEARCH_IMPROVEMENT
+        streak = streak + 1 if passed else 0
+        converged = streak >= passes and improvement < SEARCH_IMPROVEMENT
         rows.append({"Round": r, "Training designs": len(train) - len(results), **checks,
                      "Feasible best [%]": feasible, "Best feasible score [kWh]": incumbents[-1],
                      f"Improvement over {SEARCH_WINDOW} rounds [%]": improvement,
                      "Pass": passed, "Converged": converged})
         print(f"Search round {r}: best feasible {incumbents[-1]:.1f} kWh, "
-              f"{'pass' if passed else 'fail'}{', converged' if converged else ''}", flush=True)
+              f"{'pass' if passed else 'fail'} ({streak}/{passes} in a row){', converged' if converged else ''}", flush=True)
         if converged:
             break
     history = pd.DataFrame(rows).set_index("Round")
