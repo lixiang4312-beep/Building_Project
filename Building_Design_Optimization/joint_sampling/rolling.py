@@ -66,6 +66,16 @@ def batch(folder, make_plan, evaluator):
     return plan, results
 
 
+def saved(folder, name="results.csv"):
+    """A saved file of a batch folder, or of every round_XX of a folder, in order (nothing is simulated)."""
+    folder = Path(folder)
+    paths = [folder / name] if (folder / name).is_file() else sorted(folder.glob(f"round_*/{name}"))
+    data = pd.concat([read_csv(p) for p in paths])
+    if name == "results.csv":
+        data[SCORE] = electricity(data)
+    return data
+
+
 def initial(problem, evaluator, folder, n=128, seed=0):
     """n Sobol designs and their EnergyPlus results: the first training data."""
     def make_plan():
