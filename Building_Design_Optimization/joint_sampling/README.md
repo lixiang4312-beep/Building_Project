@@ -11,11 +11,10 @@ missing. The other notebooks are how the study got there.
 | 03_Nat_vent_min_T_and_delta_T | Joint sensitivity of the natural-ventilation minimum indoor and delta temperature | led to the second study |
 | 04_Blind_slat_angle | Sensitivity of the blind slat angle | led to the second study |
 | 05_Joint_sampling_2 | Second study: 9 parameters, steps 1-3 of the training data | in Final_study |
-| 06_Analysis_2 | Surrogate, sensitivity, front of the second study, first knee | analysis redone in Final_study on all the data |
+| 06_Analysis_2 | Surrogate, sensitivity, front of the second study, first choice (the knee closest to the ideal point) | analysis redone in Final_study on all the data |
 | 07_PMV_check | Key designs simulated again with PMV outputs | results used in Final_study |
-| 08_Final_design | First choice of the final design (knee closest to the ideal point) | replaced by Final_study |
-| 09_Range_check | Is any parameter range holding the design back? (none) | conclusion in Final_study |
-| 10_Front_refinement | Rolling front search: step 5 of the training data | in Final_study |
+| 08_Range_check | Is any parameter range holding the design back? (none) | conclusion in Final_study |
+| 09_Front_refinement | Rolling front search: step 5 of the training data | in Final_study |
 | Final_study | The study, the final design and its check | **the result** |
 
 `rolling.py` holds the rolling steps (Sobol, rolling LHS, rolling search, rolling front search) and their limits.
