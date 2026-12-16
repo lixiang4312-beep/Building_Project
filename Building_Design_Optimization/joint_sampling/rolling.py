@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from bdopt import Problem
+from bdopt.adaptive.criteria import propose_acquisition
 from bdopt.optimize import ParetoFront, nsga2
 from bdopt.sampling import lhs, sobol
 from bdopt.surrogate import GPSurrogate
@@ -45,15 +46,20 @@ SEARCH_LIMITS = pd.Series({
 SEARCH_MIN_FEASIBLE = 80.0           # % of the 12 best predicted designs feasible in EnergyPlus
 SEARCH_IMPROVEMENT, SEARCH_WINDOW = 0.5, 3
 
-# Rolling front search: a round passes when the EnergyPlus results of its front designs are all within these
-# errors of the predictions, and the knee (closest to the ideal point over the whole front) moved less than this
-# from the previous round; it stops after `passes` passes in a row. The errors of the explore designs are recorded only.
+# Rolling front search: a round passes when the EnergyPlus results of its front designs (knee, both ends, spread)
+# are all within these errors of the predictions, the knee (closest to the ideal point over the whole front) moved
+# less than this from the previous round, and no explore design came out below the predicted front; it stops after
+# `passes` passes in a row.
 FRONT_LIMITS = pd.Series({
     "Front max score error [%]": 1.0,    # |predicted - EnergyPlus| / EnergyPlus, worst front design of the round
     "Front max PPD error [pp]": 1.0,
     "Knee score change [%]": 0.5,        # predicted knee against the predicted knee of the previous round
     "Knee PPD change [pp]": 1.0,         # the front is flat at the knee: NSGA-II alone moves it ~0.7 points in PPD
+    "Explore designs below the front": 0,
 })
+# An explore design is below the front when it is feasible in EnergyPlus and no design of the predicted front is
+# within this of it or better (electricity in %, PPD in points): it beats the front by more than the front's error.
+BELOW_FRONT_MARGIN = pd.Series({SCORE: 1.0, PPD: 1.0})
 
 
 # -- batches ------------------------------------------------------------------------------------------
@@ -251,54 +257,87 @@ def _spread(F, n):
     return sorted({int(np.abs(s - v).argmin()) for v in np.linspace(0, s[-1], n)})
 
 
-def front_plan(problem, train, r, seed=0, ppd_limit=PPD_LIMIT, n_front=12, n_explore=4, spacing=0.03,
-               pop_size=100, n_gen=150):
-    """The knee of the predicted front (closest to the ideal point over the whole front), n_front designs evenly
-    spread along the front up to the PPD limit and n_explore designs of the front with the largest predicted
-    uncertainty, all at least `spacing` apart (unit cube, largest coordinate difference) from each other and from
-    the training data (the knee is always taken)."""
+def front_plan(problem, train, r, seed=0, ppd_limit=PPD_LIMIT, n_front=12, n_explore=6, spacing=0.03,
+               pop_size=100, n_gen=150, kappa=2.0):
+    """The designs of round r, and the predicted front they come from.
+
+    knee     the knee of the predicted front (closest to the ideal point over the whole front)
+    end      both ends of the front: the lowest PPD and the lowest electricity (they scale the knee search)
+    front    n_front designs evenly spread along the front up to the PPD limit
+    explore  n_explore designs off the front, by the platform's lower confidence bound (bdopt propose_acquisition
+             'lcb': predicted minus kappa standard deviations of a randomly weighted sum of the two targets, a new
+             weight for each design): where the surrogate, at its most optimistic, says a design could beat the
+             front. Kept only if its optimistic PPD is within the limit.
+    The knee and the ends are always taken; the others at least `spacing` apart (unit cube, largest coordinate
+    difference) from each other and from the training data."""
     targets = Problem(problem.parameters, TARGETS)
     model = fit(problem, train)
     front = nsga2(targets, model, pop_size=pop_size, n_gen=n_gen, seed=seed)    # same seed every round: the knee
                                                                                  # moves only with the surrogate
     knee = front.closest_to_ideal()
-    pool = front.df.sort_values(PPD).reset_index(drop=True)
-    pool = pool[pool[PPD] <= ppd_limit].reset_index(drop=True)
-    U, taken = problem.encode(pool), problem.encode(train)
-    sd = model.predict_unit_std(U) / train[TARGETS].std().to_numpy()   # uncertainty, in units of each target's spread
+    full = front.df.sort_values(PPD).reset_index(drop=True)
+    U, taken = problem.encode(full), problem.encode(train)
 
-    chosen = [int(np.abs(problem.encode(knee.to_frame().T) - U).max(axis=1).argmin())]
-    kinds = ["knee"]
-    for kind, order, n in [("front", _spread(pool[TARGETS].to_numpy(float), 3 * n_front), n_front),
-                           ("explore", list(np.argsort(-sd.sum(axis=1))), n_explore)]:
-        added = 0
-        for i in order:
-            if added == n:
-                break
-            if i not in chosen and np.abs(np.vstack([taken, U[chosen]]) - U[i]).max(axis=1).min() >= spacing:
-                chosen.append(i)
-                kinds.append(kind)
-                added += 1
-    if len(chosen) < 1 + n_front + n_explore:
-        print(f"Round {r}: only {len(chosen)} designs found at spacing {spacing}.")
-    plan = pool.loc[chosen, problem.parameter_names].assign(selection=kinds)
+    def far(u, picked):
+        return np.abs(np.vstack([taken, *picked]) - u).max(axis=1).min() >= spacing
+
+    rows = {int(np.abs(problem.encode(knee.to_frame().T) - U).max(axis=1).argmin()): "knee"}
+    for i in [0, int(full[SCORE].to_numpy().argmin())]:                  # lowest PPD, lowest electricity
+        rows.setdefault(i, "end")
+    n_feasible = int((full[PPD] <= ppd_limit).sum())                     # sorted by PPD: the first rows
+    added = 0
+    for i in _spread(full[TARGETS].to_numpy(float)[:n_feasible], 3 * n_front):
+        if added < n_front and i not in rows and far(U[i], [U[list(rows)]]):
+            rows[i] = "front"
+            added += 1
+    plan = full.loc[list(rows), problem.parameter_names].assign(selection=list(rows.values()))
+
+    rng, picked = np.random.default_rng(seed + r), [U[list(rows)]]
+    X, Y = taken, train[TARGETS].to_numpy(float)
+    explore = []
+    for _ in range(20 * n_explore):
+        if len(explore) == n_explore:
+            break
+        u = propose_acquisition("lcb", X, Y, model, 1, rng, problem=targets, avoid=np.vstack(picked))
+        if model.predict_unit(u)[0, 1] - kappa * model.predict_unit_std(u)[0, 1] <= ppd_limit and far(u[0], picked):
+            explore.append(u[0])
+            picked.append(u)
+    if len(plan) + len(explore) < 3 + n_front + n_explore:
+        print(f"Round {r}: only {len(plan) - 3} front and {len(explore)} explore designs found.")
+    if explore:
+        plan = pd.concat([plan, problem.decode(np.array(explore)).assign(selection="explore")], ignore_index=True)
     plan.index = pd.Index([f"FRONT{r:02d}_{i:02d}" for i in range(1, len(plan) + 1)], name="design_id")
-    return plan.join(predict(problem, model, plan))
+    return plan.join(predict(problem, model, plan)), full
+
+
+def below_front(results, front, ppd_limit=PPD_LIMIT, margin=BELOW_FRONT_MARGIN):
+    """True for each design of results that is feasible and that no design of the front comes within margin of."""
+    F = front[TARGETS].to_numpy(float)
+    near = [((F[:, 0] <= s * (1 + margin[SCORE] / 100)) & (F[:, 1] <= p + margin[PPD])).any()
+            for s, p in results[TARGETS].to_numpy(float)]
+    return (results[PPD] <= ppd_limit) & ~pd.Series(near, index=results.index)
 
 
 def rolling_front(problem, evaluator, train, folder, max_rounds=32, seed=0, ppd_limit=PPD_LIMIT, passes=3,
                   **choice):
-    """Each round: fit, find the front on the surrogate (NSGA-II), simulate its knee, designs spread along it and
-    its most uncertain designs, add them.
+    """Each round: fit, find the front on the surrogate (NSGA-II), simulate its knee, its ends, designs spread along
+    it and designs off it that could beat it (front_plan), add them. Each round folder also keeps the predicted front
+    (front.csv), against which its explore designs are checked.
 
-    choice: n_front, n_explore, spacing, pop_size, n_gen (see front_plan).
+    choice: n_front, n_explore, spacing, pop_size, n_gen, kappa (see front_plan).
     Returns the training data with every simulated round, and one row of checks per round.
     """
     rows, streak, previous = [], 0, None
     for r in range(1, max_rounds + 1):
-        plan, results = batch(Path(folder) / f"round_{r:02d}",
-                              lambda: front_plan(problem, train, r, seed, ppd_limit, **choice), evaluator)
+        here = Path(folder) / f"round_{r:02d}"
+
+        def make_plan():
+            plan, front = front_plan(problem, train, r, seed, ppd_limit, **choice)
+            front[problem.parameter_names + TARGETS].to_csv(here / "front.csv", index=False)
+            return plan
+        plan, results = batch(here, make_plan, evaluator)
         train = pd.concat([train, results])
+        below = below_front(results[plan["selection"].eq("explore")], pd.read_csv(here / "front.csv"), ppd_limit)
 
         error = plan[[f"Predicted {t}" for t in TARGETS]].set_axis(TARGETS, axis=1) - results[TARGETS]
         error[SCORE] = 100 * error[SCORE].abs() / results[SCORE]
@@ -310,7 +349,8 @@ def rolling_front(problem, evaluator, train, folder, max_rounds=32, seed=0, ppd_
                  if previous is not None else pd.Series({"Knee score change [%]": np.nan, "Knee PPD change [pp]": np.nan}))
         previous = knee
         checks = pd.concat([pd.Series({"Front max score error [%]": error.loc[on_front, SCORE].max(),
-                                       "Front max PPD error [pp]": error.loc[on_front, PPD].max()}), moved])
+                                       "Front max PPD error [pp]": error.loc[on_front, PPD].max()}), moved,
+                            pd.Series({"Explore designs below the front": int(below.sum())})])
         passed = bool((checks <= FRONT_LIMITS).all())                   # a NaN (round 1: no knee before) fails
         streak = streak + 1 if passed else 0
         rows.append({"Round": r, "Training designs": len(train) - len(results), **checks,
@@ -320,7 +360,8 @@ def rolling_front(problem, evaluator, train, folder, max_rounds=32, seed=0, ppd_
                      f"Knee EnergyPlus {SCORE}": results.loc[knee.name, SCORE],
                      f"Knee EnergyPlus {PPD}": results.loc[knee.name, PPD], "Pass": passed})
         print(f"Front round {r}: knee {results.loc[knee.name, SCORE]:.1f} kWh, PPD {results.loc[knee.name, PPD]:.1f} %, "
-              f"{'pass' if passed else 'fail'} ({streak}/{passes} in a row)", flush=True)
+              f"{int(below.sum())} explore below the front, {'pass' if passed else 'fail'} ({streak}/{passes} in a row)",
+              flush=True)
         if streak >= passes:
             break
     history = pd.DataFrame(rows).set_index("Round")
