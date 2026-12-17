@@ -1,5 +1,4 @@
-# results and model inputs stay local
-outputs/
+# model inputs stay local
 *.idf
 *.epw
 # Python / Jupyter

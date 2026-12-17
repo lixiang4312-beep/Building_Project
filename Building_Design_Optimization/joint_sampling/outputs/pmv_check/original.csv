@@ -1,0 +1,2 @@
+Natural ventilation delta temperature,design,DistrictCooling:Facility [kWh],DistrictHeating:Facility [kWh],InteriorLights:Electricity [kWh],PPD>20% [%],CO2>1000ppm [%],PMV<-0.85 [%],PMV>+0.85 [%],PMV<-0.5 [%],PMV>+0.5 [%],Category I [%],Category II [%],Category III [%],Category IV [%]
+2.0,Original model,3532.9294063300454,4591.044395020362,88.11027093754846,37.53748652344678,0.0,11.833658236303283,24.638045229936917,36.13870914973448,41.57911976363081,7.110412372908167,15.171758713726538,20.99077056180158,56.72705835156371
