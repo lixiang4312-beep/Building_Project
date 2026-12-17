@@ -1,11 +1,18 @@
 # Building_Project
 
-Code of the building design optimisation project (Res-Flat2 model, Turin weather), written for the
-*Intelligent Building Optimization* platform and its bdopt Jupyter.
+Design optimisation of the Res-Flat2 model (Turin weather), written for the *Intelligent Building Optimization*
+platform and its bdopt Jupyter. Nine design parameters of the flats, two objectives: the electricity use
+(lighting + heating / 4.6 + cooling / 5.4, kWh) and thermal discomfort (share of occupied hours with PPD > 20 %,
+at most 20 %).
+
+**The result is `Building_Design_Optimization/joint_sampling/Final_study.ipynb`**: training data, accuracy of the
+surrogate, Pareto front and final design, sensitivity, the check of the final design and the comparison with the
+original model.
 
 ## Building_Design_Optimization/sensitive_analysis
 
-One-at-a-time sensitivity analysis, one notebook per design parameter:
+One-at-a-time sensitivity analysis, one notebook per design parameter; each ends with its conclusion and the range
+used in the joint study:
 
 | Notebook | Parameter |
 |---|---|
@@ -17,9 +24,21 @@ One-at-a-time sensitivity analysis, one notebook per design parameter:
 | 07 / 08 / 09 | Natural ventilation: air changes / minimum indoor temperature / delta temperature |
 | 10 | Infiltration air changes |
 
-Helpers: `oat_results.py` (save / read results, energy in kWh), `window_to_wall.py` (window-to-wall ratio as a
-design variable, with walls that can be left out), `explore.py` (surrogate exploration tools from the platform's
-tutorials).
+Helpers: `comfort.py` (PPD and PMV shares of the occupied hours), `oat_results.py` (save / read results, energy in
+kWh), `window_to_wall.py` (window-to-wall ratio as a design variable), `explore.py` (surrogate exploration tools
+from the platform's tutorials).
 
-Not in the repository: the model (`Res-Flat2_IDF_9.6.idf`), the weather file (`Torino_IT-hour.epw`) and the
-`outputs/` folder. Put the model and the weather file next to the notebooks to run them.
+## Building_Design_Optimization/joint_sampling
+
+The joint study with a surrogate model: `Final_study.ipynb` is the result, notebooks 01-09 are how the study got
+there (what each did is in the folder's `README.md`). `rolling.py` holds the rolling steps (Sobol, rolling LHS,
+rolling search, rolling front search) and their stopping limits.
+
+## Results and inputs
+
+Every notebook is saved with its outputs, and the `outputs/` folders hold the results they read and write (CSV and
+PNG): the study can be read without running anything.
+
+Not in the repository: the model (`Res-Flat2_IDF_9.6.idf`) and the weather file (`Torino_IT-hour.epw`). Every
+notebook loads them, so put them in `sensitive_analysis/` to run a notebook again: it then reads the saved results and
+simulates only what is missing.
