@@ -1,0 +1,3738 @@
+{
+  "id": null,
+  "panels": [
+    {
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "content": "**A** `$refRun`  ·  **B** `$testRun`  \nA selects a baseline. B selects a controller. `points` = original baseline. `points_v1` = restored V1. New runs use fixed cooling limits. Reload to discover new runs.  \nFull year = 52,560 steps per run. Totals follow the window. Use Data Access for complete matched days. Actuator panels show B.",
+        "mode": "markdown"
+      },
+      "title": "Flat 2   /   Torino   /   2002 UTC",
+      "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "decimals": 0,
+          "noValue": "Waiting for data",
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 4
+      },
+      "id": 2,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "alias": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT count(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'outdoor' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z'",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "A · steps / 52,560",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "noValue": "Waiting for data",
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 4
+      },
+      "id": 3,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "alias": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT sum(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'lab1_kwh' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z'",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "A · Lab 1 electricity",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "decimals": 0,
+          "noValue": "Waiting for data",
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 4
+      },
+      "id": 4,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "alias": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT count(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'outdoor' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z'",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "B · steps / 52,560",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "noValue": "Waiting for data",
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 4
+      },
+      "id": 5,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "alias": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT sum(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'lab1_kwh' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z'",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "B · Lab 1 electricity",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "id": 6,
+      "panels": [],
+      "title": "01   /   Daily electricity and thermal demand",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "Partial first or last day when zoomed. Compare complete days in Data Access.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "kwatth"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "id": 7,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT sum(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'lab1_kwh' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time(1d,10m) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT sum(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'lab1_kwh' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time(1d,10m) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Lab 1 · electricity   /   kWh per day",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "Partial first or last day when zoomed. Compare complete days in Data Access.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "kwatth"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "id": 8,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT sum(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'lights_kwh' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time(1d,10m) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT sum(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'lights_kwh' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time(1d,10m) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Lighting · electricity   /   kWh per day",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "Partial first or last day when zoomed. Compare complete days in Data Access.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "kwatth"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      },
+      "id": 9,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT sum(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'qh_kwh' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time(1d,10m) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT sum(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'qh_kwh' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time(1d,10m) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Space heating · sensible   /   kWh per day",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "Partial first or last day when zoomed. Compare complete days in Data Access.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "kwatth"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      },
+      "id": 10,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT sum(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'qc_kwh' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time(1d,10m) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT sum(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'qc_kwh' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time(1d,10m) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Space cooling · total   /   kWh per day",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "id": 11,
+      "panels": [],
+      "title": "02   /   Outdoor conditions and occupancy",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 28
+      },
+      "id": 12,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'outdoor' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'outdoor' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Outdoor air",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "wattm2"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 28
+      },
+      "id": 13,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A solar",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'solar' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A diffuse",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'diffuse' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Direct normal and diffuse horizontal radiation",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 37
+      },
+      "id": 14,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A people_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'people_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A people_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'people_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A people_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'people_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A people_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'people_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Occupants by zone",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 37
+      },
+      "id": 15,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A occupancy_fraction",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'occupancy_fraction' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A appliances_schedule",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'appliances_schedule' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A light_schedule",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'light_schedule' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Occupancy, appliance and lighting schedules",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 46
+      },
+      "id": 16,
+      "panels": [],
+      "title": "03   /   Zone temperatures and setpoint readback",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "100 °C is a cooling setback marker. Isolate the temperature legend to zoom.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 47
+      },
+      "id": 17,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A temp_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'temp_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A sp_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'sp_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A cool_sp_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'cool_sp_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B temp_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'temp_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B sp_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'sp_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_sp_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_sp_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Zone 1 · air, heating and cooling targets",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "100 °C is a cooling setback marker. Isolate the temperature legend to zoom.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 47
+      },
+      "id": 18,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A temp_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'temp_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A sp_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'sp_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A cool_sp_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'cool_sp_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B temp_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'temp_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B sp_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'sp_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_sp_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_sp_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Zone 2 · air, heating and cooling targets",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "100 °C is a cooling setback marker. Isolate the temperature legend to zoom.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 56
+      },
+      "id": 19,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A temp_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'temp_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A sp_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'sp_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A cool_sp_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'cool_sp_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B temp_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'temp_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B sp_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'sp_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_sp_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_sp_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Zone 3 · air, heating and cooling targets",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "100 °C is a cooling setback marker. Isolate the temperature legend to zoom.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 56
+      },
+      "id": 20,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A temp_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'temp_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A sp_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'sp_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A cool_sp_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'cool_sp_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B temp_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'temp_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B sp_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'sp_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_sp_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_sp_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Zone 4 · air, heating and cooling targets",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 65
+      },
+      "id": 21,
+      "panels": [],
+      "title": "04   /   Comfort and indoor air quality",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 66
+      },
+      "id": 22,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A pmv_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'pmv_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A pmv_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'pmv_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A pmv_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'pmv_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A pmv_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'pmv_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B pmv_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'pmv_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B pmv_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'pmv_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B pmv_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'pmv_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "G",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B pmv_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'pmv_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "H",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "PMV",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 66
+      },
+      "id": 23,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A ppd_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'ppd_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A ppd_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'ppd_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A ppd_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'ppd_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A ppd_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'ppd_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B ppd_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'ppd_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B ppd_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'ppd_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B ppd_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'ppd_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "G",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B ppd_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'ppd_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "H",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "PPD",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "ppm"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 75
+      },
+      "id": 24,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A co2_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'co2_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A co2_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'co2_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A co2_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'co2_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A co2_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'co2_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B co2_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'co2_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B co2_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'co2_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B co2_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'co2_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "G",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B co2_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'co2_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "H",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "CO₂",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 75
+      },
+      "id": 25,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A rh_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'rh_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A rh_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'rh_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A rh_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'rh_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A rh_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'rh_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B rh_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'rh_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B rh_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'rh_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B rh_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'rh_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "G",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B rh_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'rh_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "H",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Relative humidity",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 84
+      },
+      "id": 26,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A operative_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'operative_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A operative_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'operative_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A operative_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'operative_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A operative_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'operative_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B operative_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'operative_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B operative_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'operative_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B operative_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'operative_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "G",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B operative_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'operative_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "H",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Operative temperature",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 84
+      },
+      "id": 27,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A ach_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'ach_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A ach_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'ach_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A ach_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'ach_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A ach_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'ach_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B ach_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'ach_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B ach_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'ach_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B ach_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'ach_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "G",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B ach_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'ach_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "H",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Natural ventilation · ACH",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 93
+      },
+      "id": 28,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A oa_volume_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'oa_volume_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A oa_volume_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'oa_volume_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A oa_volume_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'oa_volume_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A oa_volume_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'oa_volume_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B oa_volume_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'oa_volume_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B oa_volume_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'oa_volume_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B oa_volume_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'oa_volume_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "G",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B oa_volume_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'oa_volume_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "H",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Mechanical outdoor air · m³/s",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "lux"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 93
+      },
+      "id": 29,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A lux_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'lux_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A lux_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'lux_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A lux_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'lux_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A lux_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'lux_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B lux_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'lux_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B lux_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'lux_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B lux_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'lux_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "G",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B lux_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'lux_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "H",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Daylight · reference point 1",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 102
+      },
+      "id": 30,
+      "panels": [],
+      "title": "05   /   Shading and daylight control",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 103
+      },
+      "id": 31,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A shade_z1_w2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'shade_z1_w2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A shade_z1_w8",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'shade_z1_w8' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A shade_z1_w9",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'shade_z1_w9' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A shade_z2_w2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'shade_z2_w2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A shade_z2_w3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'shade_z2_w3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A shade_z4_w2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'shade_z4_w2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "A · blind deployment",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 112
+      },
+      "id": 32,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "A dimming_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'dimming_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A dimming_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'dimming_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A dimming_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'dimming_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "A dimming_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "PEA767B3DDC7793D7"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${refRun}\" WHERE \"point\" = 'dimming_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "A · daylight multiplier",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 103
+      },
+      "id": 33,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "B shade_z1_w2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'shade_z1_w2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B shade_z1_w8",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'shade_z1_w8' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B shade_z1_w9",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'shade_z1_w9' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B shade_z2_w2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'shade_z2_w2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B shade_z2_w3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'shade_z2_w3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B shade_z4_w2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'shade_z4_w2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "B · blind deployment",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 112
+      },
+      "id": 34,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "B dimming_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'dimming_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B dimming_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'dimming_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B dimming_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'dimming_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B dimming_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'dimming_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "B · daylight multiplier",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 121
+      },
+      "id": 35,
+      "panels": [],
+      "title": "06   /   B · command and actuator feedback",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 122
+      },
+      "id": 36,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "B cmd_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cmd_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B status_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'status_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B sp_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'sp_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Heating · Z1 command / status / setpoint",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 122
+      },
+      "id": 37,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "B cool_cmd_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_cmd_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_status_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_status_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_sp_z1",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_sp_z1' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Cooling · Z1 command / status / setpoint",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 131
+      },
+      "id": 38,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "B cmd_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cmd_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B status_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'status_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B sp_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'sp_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Heating · Z2 command / status / setpoint",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 131
+      },
+      "id": 39,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "B cool_cmd_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_cmd_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_status_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_status_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_sp_z2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_sp_z2' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Cooling · Z2 command / status / setpoint",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 140
+      },
+      "id": 40,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "B cmd_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cmd_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B status_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'status_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B sp_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'sp_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Heating · Z3 command / status / setpoint",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 140
+      },
+      "id": 41,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "B cool_cmd_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_cmd_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_status_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_status_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_sp_z3",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_sp_z3' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Cooling · Z3 command / status / setpoint",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 149
+      },
+      "id": 42,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "B cmd_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cmd_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B status_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'status_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B sp_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'sp_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Heating · Z4 command / status / setpoint",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineWidth": 1.6,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "noValue": "Waiting for data",
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 149
+      },
+      "id": 43,
+      "interval": "10m",
+      "maxDataPoints": 1100,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "alias": "B cool_cmd_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_cmd_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_status_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_status_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "B cool_sp_z4",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P3C427C6903D4C228"
+          },
+          "query": "SELECT mean(\"value\") FROM \"${testRun}\" WHERE \"point\" = 'cool_sp_z4' AND $timeFilter AND time > '2002-01-01T00:00:00Z' AND time <= '2003-01-01T00:00:00Z' GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Cooling · Z4 command / status / setpoint",
+      "type": "timeseries"
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": [
+    "Group 11",
+    "2002",
+    "Versioned"
+  ],
+  "time": {
+    "from": "2002-01-01T00:00:00Z",
+    "to": "2003-01-01T00:10:00Z"
+  },
+  "timezone": "utc",
+  "title": "Flat 2 | 2002 V2",
+  "uid": "flat2-2002-v2",
+  "version": 0,
+  "templating": {
+    "list": [
+      {
+        "name": "refRun",
+        "label": "A · Reference",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "PEA767B3DDC7793D7"
+        },
+        "refresh": 1,
+        "query": "SHOW MEASUREMENTS WITH MEASUREMENT =~ /^(points|run_[A-Za-z][A-Za-z0-9]{0,30}_[0-9a-f]{32})$/",
+        "definition": "SHOW MEASUREMENTS WITH MEASUREMENT =~ /^(points|run_[A-Za-z][A-Za-z0-9]{0,30}_[0-9a-f]{32})$/",
+        "sort": 1,
+        "includeAll": false,
+        "multi": false,
+        "hide": 0,
+        "skipUrlSync": true,
+        "options": [],
+        "current": {
+          "text": "run_BaselineFixed_a5128181cfd440758a9bce4afe5c302a",
+          "value": "run_BaselineFixed_a5128181cfd440758a9bce4afe5c302a",
+          "selected": true
+        }
+      },
+      {
+        "name": "testRun",
+        "label": "B · Comparison",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "P3C427C6903D4C228"
+        },
+        "refresh": 1,
+        "query": "SHOW MEASUREMENTS WITH MEASUREMENT =~ /^(points_v1|run_[A-Za-z][A-Za-z0-9]{0,30}_[0-9a-f]{32})$/",
+        "definition": "SHOW MEASUREMENTS WITH MEASUREMENT =~ /^(points_v1|run_[A-Za-z][A-Za-z0-9]{0,30}_[0-9a-f]{32})$/",
+        "sort": 1,
+        "includeAll": false,
+        "multi": false,
+        "hide": 0,
+        "skipUrlSync": true,
+        "options": [],
+        "current": {
+          "text": "run_V2_22bf74d01712409aadfe1bf3eabeac9b",
+          "value": "run_V2_22bf74d01712409aadfe1bf3eabeac9b",
+          "selected": true
+        }
+      }
+    ]
+  }
+}
