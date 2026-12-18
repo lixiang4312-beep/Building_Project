@@ -11,7 +11,31 @@
 
 V1 saved 11.56% against the original baseline but increased discomfort. V2 uses fixed cooling capacity and airflow limits in both models. Compare each controller with its own baseline. A direct V1–V2 comparison includes the equipment sizing change.
 
-![Annual comparison](Lab2_Results_2002/Comparison.png)
+## Dashboard · 2002
+
+These static views use the same simulation data as Grafana. Open any chart for a larger view. The interactive Grafana dashboards require the platform databases.
+
+![Monthly electricity and discomfort, zone PMV and carbon dioxide](Lab2_Results_2002/Dashboard.png)
+
+## Results by end use and season
+
+| Metric | Original baseline | V1 | Fixed baseline | V2 |
+|---|---:|---:|---:|---:|
+| Heating electricity (kWh) | 107.65 | 92.44 | 107.65 | 103.03 |
+| Cooling electricity (kWh) | 70.50 | 53.68 | 70.50 | 62.99 |
+| Lighting (kWh) | 97.14 | 97.36 | 97.14 | 96.35 |
+| Heating season PMV outside (%) | 49.45 | 65.04 | 49.45 | 13.51 |
+| Cooling season PMV outside (%) | 27.71 | 30.14 | 27.71 | 17.36 |
+| Winter nights PMV outside (%) | 62.38 | 67.56 | 62.38 | 13.12 |
+| High occupancy PMV outside (%) | 38.76 | 47.37 | 38.76 | 15.37 |
+
+## Annual and weekly views
+
+| Period | V1 and original baseline | V2 and fixed baseline |
+|---|---|---|
+| Annual | ![V1 Annual](Lab2_Results_2002/V1/03_Grafana/Annual_Overview.png) | ![V2 Annual](Lab2_Results_2002/V2/03_Grafana/Annual_Overview.png) |
+| 14–20 January | ![V1 14–20 January](Lab2_Results_2002/V1/03_Grafana/Winter_Week.png) | ![V2 14–20 January](Lab2_Results_2002/V2/03_Grafana/Winter_Week.png) |
+| 15–21 July | ![V1 15–21 July](Lab2_Results_2002/V1/03_Grafana/Summer_Week.png) | ![V2 15–21 July](Lab2_Results_2002/V2/03_Grafana/Summer_Week.png) |
 
 ## Browse the experiments
 
