@@ -1,0 +1,321 @@
+{
+  "exported_at": "2026-12-19T21:11:46",
+  "model": "Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL",
+  "timestep": 6,
+  "fmu": "Res_Flat2_IDF_9_6_EMSv1_final_co2v3_RL.fmu",
+  "baseline_fmu": "Res_Flat2_IDF_9_6_EMSv1_final_co2v3_RL_baseline.fmu",
+  "baseline_inputs_kept": [
+    "RL_HeatSP_FMU",
+    "RL_CoolSP_FMU",
+    "RL_BlindE_FMU",
+    "RL_BlindS_FMU",
+    "RL_NatVent_FMU"
+  ],
+  "baseline_warning": null,
+  "interface": {
+    "timestep": 6,
+    "entries": {
+      "Zone_Mean_Air_Temperature_ZONA3": {
+        "kind": "output",
+        "what": "Zone Mean Air Temperature at FLAT2:ZONA3",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Mean_Air_Temperature_ZONA4": {
+        "kind": "output",
+        "what": "Zone Mean Air Temperature at FLAT2:ZONA4",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Mean_Air_Temperature_ZONA2": {
+        "kind": "output",
+        "what": "Zone Mean Air Temperature at FLAT2:ZONA2",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Thermal_Comfort_Fanger_Model_PPD_ZONA3": {
+        "kind": "output",
+        "what": "Zone Thermal Comfort Fanger Model PPD at PEOPLE FLAT2:ZONA3",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Thermal_Comfort_Fanger_Model_PPD_ZONA4": {
+        "kind": "output",
+        "what": "Zone Thermal Comfort Fanger Model PPD at PEOPLE FLAT2:ZONA4",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Thermal_Comfort_Fanger_Model_PPD_ZONA2": {
+        "kind": "output",
+        "what": "Zone Thermal Comfort Fanger Model PPD at PEOPLE FLAT2:ZONA2",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Thermal_Comfort_Fanger_Model_PPD_ZONA1": {
+        "kind": "output",
+        "what": "Zone Thermal Comfort Fanger Model PPD at PEOPLE FLAT2:ZONA1",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_People_Occupant_Count_ZONA3": {
+        "kind": "output",
+        "what": "Zone People Occupant Count at FLAT2:ZONA3",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_People_Occupant_Count_ZONA4": {
+        "kind": "output",
+        "what": "Zone People Occupant Count at FLAT2:ZONA4",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_People_Occupant_Count_ZONA2": {
+        "kind": "output",
+        "what": "Zone People Occupant Count at FLAT2:ZONA2",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_People_Occupant_Count_ZONA1": {
+        "kind": "output",
+        "what": "Zone People Occupant Count at FLAT2:ZONA1",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Thermostat_Cooling_Setpoint_Temperature_ZONA3": {
+        "kind": "output",
+        "what": "Zone Thermostat Cooling Setpoint Temperature at FLAT2:ZONA3",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Thermostat_Cooling_Setpoint_Temperature_ZONA4": {
+        "kind": "output",
+        "what": "Zone Thermostat Cooling Setpoint Temperature at FLAT2:ZONA4",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Thermostat_Cooling_Setpoint_Temperature_ZONA2": {
+        "kind": "output",
+        "what": "Zone Thermostat Cooling Setpoint Temperature at FLAT2:ZONA2",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Ventilation_Air_Change_Rate_ZONA3": {
+        "kind": "output",
+        "what": "Zone Ventilation Air Change Rate at FLAT2:ZONA3",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Ventilation_Air_Change_Rate_ZONA4": {
+        "kind": "output",
+        "what": "Zone Ventilation Air Change Rate at FLAT2:ZONA4",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Ventilation_Air_Change_Rate_ZONA2": {
+        "kind": "output",
+        "what": "Zone Ventilation Air Change Rate at FLAT2:ZONA2",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Ventilation_Air_Change_Rate_ZONA1": {
+        "kind": "output",
+        "what": "Zone Ventilation Air Change Rate at FLAT2:ZONA1",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Surface_Shading_Device_Is_On_Time_Fraction_ZONA4_WALL_2_0_0_0_0_0_WIN": {
+        "kind": "output",
+        "what": "Surface Shading Device Is On Time Fraction at FLAT2:ZONA4_WALL_2_0_0_0_0_0_WIN",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Surface_Shading_Device_Is_On_Time_Fraction_ZONA2_WALL_2_0_0_0_0_0_WIN": {
+        "kind": "output",
+        "what": "Surface Shading Device Is On Time Fraction at FLAT2:ZONA2_WALL_2_0_0_0_0_0_WIN",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Surface_Shading_Device_Is_On_Time_Fraction_ZONA2_WALL_3_0_0_0_0_0_WIN": {
+        "kind": "output",
+        "what": "Surface Shading Device Is On Time Fraction at FLAT2:ZONA2_WALL_3_0_0_0_0_0_WIN",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Surface_Shading_Device_Is_On_Time_Fraction_ZONA1_WALL_8_0_0_0_0_0_WIN": {
+        "kind": "output",
+        "what": "Surface Shading Device Is On Time Fraction at FLAT2:ZONA1_WALL_8_0_0_0_0_0_WIN",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Surface_Shading_Device_Is_On_Time_Fraction_ZONA1_WALL_9_0_0_0_0_0_WIN": {
+        "kind": "output",
+        "what": "Surface Shading Device Is On Time Fraction at FLAT2:ZONA1_WALL_9_0_0_0_0_0_WIN",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Site_Outdoor_Air_Drybulb_Temperature": {
+        "kind": "output",
+        "what": "Site Outdoor Air Drybulb Temperature at Environment",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Site_Direct_Solar_Radiation_Rate_per_Area": {
+        "kind": "output",
+        "what": "Site Direct Solar Radiation Rate per Area at Environment",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "DistrictHeating_Facility": {
+        "kind": "output",
+        "what": "DistrictHeating_Facility at EMS",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "DistrictCooling_Facility": {
+        "kind": "output",
+        "what": "DistrictCooling_Facility at EMS",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "DistrictHeating_HVAC": {
+        "kind": "output",
+        "what": "DistrictHeating_HVAC at EMS",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "InteriorLights_Electricity": {
+        "kind": "output",
+        "what": "InteriorLights_Electricity at EMS",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Mean_Air_Temperature_ZONA1": {
+        "kind": "output",
+        "what": "Zone Mean Air Temperature at FLAT2:ZONA1",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Thermostat_Cooling_Setpoint_Temperature_ZONA1": {
+        "kind": "output",
+        "what": "Zone Thermostat Cooling Setpoint Temperature at FLAT2:ZONA1",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Surface_Shading_Device_Is_On_Time_Fraction_ZONA1_WALL_2_0_0_0_0_0_WIN": {
+        "kind": "output",
+        "what": "Surface Shading Device Is On Time Fraction at FLAT2:ZONA1_WALL_2_0_0_0_0_0_WIN",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "WaterSystems_DistrictHeating": {
+        "kind": "output",
+        "what": "WaterSystems_DistrictHeating at EMS",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "DistrictHeating_Plant": {
+        "kind": "output",
+        "what": "DistrictHeating_Plant at EMS",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Air_CO2_Concentration_ZONA3": {
+        "kind": "output",
+        "what": "Zone Air CO2 Concentration at FLAT2:ZONA3",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Air_CO2_Concentration_ZONA4": {
+        "kind": "output",
+        "what": "Zone Air CO2 Concentration at FLAT2:ZONA4",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Air_CO2_Concentration_ZONA2": {
+        "kind": "output",
+        "what": "Zone Air CO2 Concentration at FLAT2:ZONA2",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "Zone_Air_CO2_Concentration_ZONA1": {
+        "kind": "output",
+        "what": "Zone Air CO2 Concentration at FLAT2:ZONA1",
+        "role": "observation",
+        "min": null,
+        "max": null
+      },
+      "RL_HeatSP_FMU": {
+        "kind": "input",
+        "what": "variable RL_HeatSP",
+        "role": null,
+        "min": 12,
+        "max": 22
+      },
+      "RL_CoolSP_FMU": {
+        "kind": "input",
+        "what": "variable RL_CoolSP",
+        "role": null,
+        "min": 24,
+        "max": 30
+      },
+      "RL_BlindE_FMU": {
+        "kind": "input",
+        "what": "variable RL_BlindE",
+        "role": null,
+        "min": 0,
+        "max": 1
+      },
+      "RL_BlindS_FMU": {
+        "kind": "input",
+        "what": "variable RL_BlindS",
+        "role": null,
+        "min": 0,
+        "max": 1
+      },
+      "RL_NatVent_FMU": {
+        "kind": "input",
+        "what": "variable RL_NatVent",
+        "role": null,
+        "min": 0,
+        "max": 1
+      }
+    }
+  }
+}

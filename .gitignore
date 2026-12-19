@@ -1,6 +1,8 @@
 # model inputs stay local
 *.idf
 *.epw
+# except the model of the operation phase
+!Building_Operation_RL/model/*.idf
 # Python / Jupyter
 __pycache__/
 .ipynb_checkpoints/

@@ -9,6 +9,12 @@ at most 20 %).
 surrogate, Pareto front and final design, sensitivity, the check of the final design and the comparison with the
 original model.
 
+## Building_Operation_RL
+
+Operation phase: two RL agents (winter, summer) control the heating / cooling setpoints, the east and south blinds
+and the natural ventilation, compared with the model's own rules. See `Building_Operation_RL/README.md` for the
+model to upload, the FMU export and the training notebook.
+
 ## Building_Design_Optimization/sensitive_analysis
 
 One-at-a-time sensitivity analysis, one notebook per design parameter; each ends with its conclusion and the range
