@@ -14,6 +14,8 @@ Operation phase: Res-Flat2 controlled by two RL agents (one per season), compare
 | `devices/gateway.py` | The building's devices on MQTT: 38 sensors, 5 RL inputs, sync handshake. |
 | `iot/subscriber.py` | Stores sensors and commands in InfluxDB (`base_building`, `controlled_building`). |
 | `iot/RL_comparison.ipynb` | Final comparison of the two Control room runs, read from InfluxDB: year and season indicators, months, CO2 bands, one winter and one summer week. |
+| `iot/energy_signature.ipynb` | Platform template, filled: daily space heating against outdoor temperature, linear and change-point fits, rules vs RL. |
+| `ai/forecasting.ipynb` | Platform template, steps 1-6 filled: ZONA1 air temperature one hour ahead (baseline run), persistence vs Ridge vs gradient boosting. |
 | `field_reference/` | What "Export FMU" produced on the first computer: `parameters.py`, `export_info.json`, `points.yaml` and the two FMUs. |
 
 | | Winter agent | Summer agent |
@@ -120,3 +122,31 @@ Example query: `SELECT mean(value) FROM sensor WHERE point='Zone_Mean_Air_Temper
 Tested on 2-day runs (days 105-107): every sensor value of both runs stored (289 steps x 38), 49 decisions x 5
 commands; from the second hour on the commands match the offline evaluation (`eval_rl_w2.csv.gz`) within ~0.1.
 Other `.py` files in `Workspace/ai` (e.g. `rl_env.py`) also appear as services: do not start them.
+
+## Grafana dashboard
+
+Grafana (<http://localhost:3000>, or BMS > Dashboards in the platform) already has the data sources `InfluxDB Base`
+(`base_building`) and `InfluxDB Controlled` (`controlled_building`). Sign in with the Grafana user and password of
+`.env`.
+
+1. Dashboards > New > New dashboard > Add visualization, data source `InfluxDB Base`.
+2. Time range (top right): from `2026-01-01 00:00:00` to `2027-01-01 00:00:00`, the simulated year of the runs
+   (time stamps carry the year the runs were made).
+3. In the query, switch to the raw editor (pencil icon) and paste one query of the table below.
+4. Add a second query (B) with the data source `InfluxDB Controlled` and the same text, so both runs are on one
+   panel; set the legend of A and B to `Rules` and `RL` (Query options > Alias, or Overrides).
+5. Save the panel, add the next one, save the dashboard (e.g. "Res-Flat2: rules vs RL").
+
+| Panel | Query (InfluxQL) | Unit |
+|---|---|---|
+| ZONA1 air temperature | `SELECT mean("value") FROM "sensor" WHERE "point" = 'Zone_Mean_Air_Temperature_ZONA1' AND $timeFilter GROUP BY time($__interval) fill(none)` | °C |
+| Daily space heating | `SELECT sum("value") / 3600000 FROM "sensor" WHERE "point" = 'DistrictHeating_HVAC' AND $timeFilter GROUP BY time(1d) fill(0)` | kWh (bars) |
+| Daily cooling | as above with `'DistrictCooling_Facility'` | kWh (bars) |
+| PPD of ZONA1 | `SELECT mean("value") FROM "sensor" WHERE "point" = 'Zone_Thermal_Comfort_Fanger_Model_PPD_ZONA1' AND $timeFilter GROUP BY time($__interval) fill(none)` | % |
+| CO2 of ZONA1 | as above with `'Zone_Air_CO2_Concentration_ZONA1'` | ppm |
+| RL commands (Controlled only) | `SELECT mean("value") FROM "command" WHERE $timeFilter GROUP BY time($__interval), "point" fill(none)` | (setpoints °C, blinds and vent 0-1, -1 = rule) |
+| Outdoor temperature | `SELECT mean("value") FROM "sensor" WHERE "point" = 'Site_Outdoor_Air_Drybulb_Temperature' AND $timeFilter GROUP BY time($__interval) fill(none)` | °C |
+
+Meters are stored in J per 10-minute step, hence `/ 3600000` for kWh. Dashboard > Export > Save to file gives a JSON
+that can be kept in the repository.
+
