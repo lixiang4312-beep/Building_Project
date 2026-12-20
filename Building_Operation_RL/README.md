@@ -2,33 +2,47 @@
 
 Operation phase: Res-Flat2 controlled by two RL agents (one per season), compared with the model's own rules
 (run C3: legal heating/cooling seasons 15 Oct - 15 Apr, CO2 ventilation in tiers 800-1100 / 1100-1200 / >= 1200 ppm).
+Every notebook is saved with its outputs and the data it reads are in the `outputs/` folders.
 
-| Folder | Content |
+| File | Content |
 |---|---|
 | `model/Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL.idf` | The model to upload: the rules of C3 plus 5 FMU inputs (`RL_HeatSP`, `RL_CoolSP`, `RL_BlindE`, `RL_BlindS`, `RL_NatVent`) and 38 outputs. An input < 0 (or the EnergyPlus warm-up) leaves the quantity to the rule. |
 | `model/make_rl_idf.py` | How the RL inputs were added to the C3 model (`python make_rl_idf.py in.idf out.idf`); afterwards the 4 `Zone Air System Sensible Cooling Energy` outputs were deleted by hand. |
 | `model/fix_meter_outputs.py` | Applied last (see below): the meter outputs report once per zone time step. |
-| `ai/rl_env.py` | Season environments: segments, observation, action -> FMU inputs (-1 for what the season does not control), reward. `controller.py` must import it too. |
-| `ai/RL_training.ipynb` | Training (PPO, parallel FMU copies) and evaluation RL vs rules, from the platform's `AgentTraining.ipynb`. |
+| `field_reference/` | What "Export FMU" produced: `parameters.py`, `export_info.json`, `points.yaml` and the two FMUs (meter outputs fixed). |
+| `ai/rl_env.py` | Season environments: segments, observation, action -> FMU inputs (-1 for what the season does not control), reward. `controller.py` imports it too. |
+| `ai/RL_training.ipynb` | Training (SAC, parallel FMU copies, w = 1, 2, 4) and evaluation RL vs rules over the whole year, from the platform's `AgentTraining.ipynb`. Data: `ai/outputs/`, agents: `ai/models/`. |
 | `ai/controller.py` | The controller service: hourly decisions of the chosen agents (`models/*_agent.zip`), season from `rl_env.season_of`. |
+| `ai/forecasting.ipynb` | Platform template, steps 1-6: ZONA1 air temperature one hour ahead (baseline run), persistence vs Ridge vs gradient boosting. |
 | `devices/gateway.py` | The building's devices on MQTT: 38 sensors, 5 RL inputs, sync handshake. |
 | `iot/subscriber.py` | Stores sensors and commands in InfluxDB (`base_building`, `controlled_building`). |
-| `iot/RL_comparison.ipynb` | Final comparison of the two Control room runs, read from InfluxDB: year and season indicators, months, CO2 bands, one winter and one summer week. |
-| `iot/energy_signature.ipynb` | Platform template, filled: daily space heating against outdoor temperature, linear and change-point fits, rules vs RL. |
-| `ai/forecasting.ipynb` | Platform template, steps 1-6 filled: ZONA1 air temperature one hour ahead (baseline run), persistence vs Ridge vs gradient boosting. |
-| `field_reference/` | What "Export FMU" produced on the first computer: `parameters.py`, `export_info.json`, `points.yaml` and the two FMUs. |
+| `iot/RL_comparison.ipynb` | Comparison of the two Control room runs: year and season indicators, months, CO2 bands, one winter and one summer week. Data: `iot/outputs/run_{base,ctrl,cmd}.csv.gz` (the two InfluxDB databases). |
+| `iot/energy_signature.ipynb` | Platform template: daily space heating against outdoor temperature, linear and change-point fits, rules vs RL. |
 
 | | Winter agent | Summer agent |
 |---|---|---|
 | Period | 15 Oct - 15 Apr (1 Jan - 15 Apr and 15 Oct - 31 Dec) | 16 Apr - 14 Oct |
 | Actions | heating setpoint 16-22 °C, east blinds, south blinds | cooling setpoint 24-28 °C, east blinds, south blinds, natural ventilation 0-1 |
 
-Algorithm: SAC (stable-baselines3), one pair of agents per comfort weight w = 1, 2, 4, compared with the rules on a
-trade-off plot (equivalent electricity vs PPD > 20 %); the chosen pair is copied to `models/winter_agent.zip` and
-`models/summer_agent.zip` for `controller.py`. The agent's setpoint ranges (16-22, 24-28) are narrower than those of
-the FMU export (12-22, 24-30, clamped by the EMS).
+## Results
 
-Result of the SAC training (commit 1d06b4f, whole year, same weather as the training):
+Whole year in the Control room (`RL_comparison.ipynb`), same weather, rules vs the chosen agents (w = 2):
+
+| | Rules C3 | RL |
+|---|---|---|
+| Space heating kWh | 530.2 | 235.8 |
+| Cooling kWh | 344.0 | 579.7 |
+| Lighting kWh | 99.5 | 96.8 |
+| Equivalent electricity kWh (heating / 4.6 + cooling / 5.4 + lighting) | 278.5 | 255.4 (-8.3 %) |
+| PPD excess, person-h | 274.6 | 44.4 (-84 %) |
+| PPD > 20 %, % of person-h | 3.99 | 0.19 |
+| CO2 > 1200 ppm | 0 | 0 |
+
+Energy signature (`energy_signature.ipynb`, heating season): RL needs heating below 11.1 °C outdoors instead of
+12.8 °C and 0.51 instead of 0.79 kWh/day per degree below it. Forecasting (`forecasting.ipynb`): gradient boosting
+predicts ZONA1 one hour ahead with MAE 0.111 °C against 0.158 °C for persistence on 73 test days.
+
+Training (`RL_training.ipynb`, SAC, whole-year evaluation, same weather as the training):
 
 | | Rules C3 | RL w=1 | RL w=2 (chosen) | RL w=4 |
 |---|---|---|---|---|
@@ -36,14 +50,11 @@ Result of the SAC training (commit 1d06b4f, whole year, same weather as the trai
 | PPD excess, person-h | 286 | 89 | 51 | 40 |
 | PPD > 20 %, % of person-h | 4.3 | 0.11 | 0.19 | 0.30 |
 
-Earlier runs: PPO with 10-min decisions (old FMU, 20 Dec) and PPO with hourly decisions (fixed FMU, commit 3fb808c):
-the second used 57 % less equivalent electricity than the rules (119 vs 279 kWh) but PPD > 20 % in 19.7 % of the
-person-hours (rules 4.3 %), and scored worse than the rules on its own reward.
-
-The agents decide once per hour (inputs held for 6 FMU steps of 10 min). Training episodes are random
-28-day windows of the season; the evaluation runs the whole year.
-
-Reward per 10-min step (the agent gets the mean over its hour): -(heating HVAC / 4.6 + cooling / 5.4 + lighting, kWh) - `W_COMFORT` x (person-hours of PPD above 10 %).
+The agents decide once per hour (inputs held for 6 FMU steps of 10 min). Training episodes are random 28-day
+windows of the season; the evaluation runs the whole year. Reward per 10-min step (the agent gets the mean over its
+hour): -(heating HVAC / 4.6 + cooling / 5.4 + lighting, kWh) - `W_COMFORT` x (person-hours of PPD above 10 %).
+Earlier trials with PPO (10-min, then hourly decisions) saved more energy but let PPD > 20 % reach 19.7 % of the
+person-hours, and were replaced by SAC.
 
 ## Meter outputs: fixed on 20 Dec 2026
 
@@ -59,9 +70,9 @@ the whole zone step is added at every HVAC step, i.e. counted several times. Sam
 | Hot water | 857.4 | 1246.6 | 857.4 |
 
 `fix_meter_outputs.py` sets those output variables to `ZoneTimestep`. The idf in `model/` and the FMUs in
-`field_reference/` are fixed (the FMUs by replacing the idf inside them). The first training (models and
-`outputs/eval_*.csv.gz` of 20 Dec) used the old FMU and is to be redone. The Annual-run results of the rule study
-(B, C, C2, C3) were read the same way and are too high by the same amounts.
+`field_reference/` are fixed (the FMUs by replacing the idf inside them), and all the results above use them.
+The Annual-run results of the rule study (B, C, C2, C3) were read the same way and are too high by the same amounts.
+The design phase is not affected: bdopt reads the EnergyPlus meters directly.
 
 **The FMU inputs must always be sent.** An input the master never sets is 0 for EnergyPlus, not its start value
 -1: blinds forced open and natural ventilation off. This holds for the baseline FMU too (it keeps the 5 inputs):
@@ -83,8 +94,8 @@ the gateway must send -1 to all 5 inputs in the baseline run.
 3. Copy `ai/rl_env.py` and `ai/RL_training.ipynb` into the session's `Workspace/ai/`.
 4. Open `ai/RL_training.ipynb` in the platform's Jupyter, run the cells in order. Settings in the second cell:
    `N_ENVS` (parallel FMU copies, ~0.7 GB of memory each), `TRAIN_DECISIONS` (300 000 hourly decisions per season),
-   `WEIGHTS` and `ALGO`. The training loop trains 2 seasons x 3 weights (PPO took ~6 min per agent on the second
-   computer; SAC does more computing per decision). Each agent prints its time; the models go to `Workspace/ai/models/`.
+   `WEIGHTS` and `ALGO`. The training loop trains 2 seasons x 3 weights (SAC: ~18 min per agent on the second
+   computer). Each agent prints its time; the models go to `Workspace/ai/models/`.
    Then run the evaluation, look at the table and the plot, set `CHOSEN_W` and run the last cell.
 
 Speed on the first computer (Apple M4, x86 containers emulated): 5 ms per FMU step when stepping the FMU directly

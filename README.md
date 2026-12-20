@@ -12,8 +12,13 @@ original model.
 ## Building_Operation_RL
 
 Operation phase: two RL agents (winter, summer) control the heating / cooling setpoints, the east and south blinds
-and the natural ventilation, compared with the model's own rules. See `Building_Operation_RL/README.md` for the
-model to upload, the FMU export and the training notebook.
+and the natural ventilation, compared with the model's own rules. They were trained on the FMU of the model
+(`ai/RL_training.ipynb`), then run in the platform's Control room through MQTT (`devices/gateway.py`,
+`ai/controller.py`, `iot/subscriber.py` into InfluxDB) for a whole year against the rules. Over the year RL uses
+8.3 % less equivalent electricity (255.4 vs 278.5 kWh) and cuts the person-hours of PPD above 10 % by 84 %
+(`iot/RL_comparison.ipynb`). `iot/energy_signature.ipynb` and `ai/forecasting.ipynb` are the platform's analysis
+templates applied to the two runs. See `Building_Operation_RL/README.md` for the files, the results and how to run
+everything again.
 
 ## Building_Design_Optimization/sensitive_analysis
 
