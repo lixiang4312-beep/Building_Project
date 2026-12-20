@@ -54,6 +54,16 @@ OBSERVED = (
 TIME_FEATURES = ["hour_sin", "hour_cos", "day_sin", "day_cos", "weekend"]
 OBSERVATION_NAMES = [name for name, _, _ in OBSERVED] + TIME_FEATURES
 
+# Weather forecast (optional): mean outdoor temperature and sun of the next FORECAST_HOURS hours,
+# predicted from the hourly weather of the last day (model trained in forecasting.ipynb)
+FORECAST_HOURS = 3
+FORECAST_FILE = "forecast_weather.joblib"
+WEATHER = {"T_out": ("Site_Outdoor_Air_Drybulb_Temperature", 10.0, 10.0),
+           "solar": ("Site_Direct_Solar_Radiation_Rate_per_Area", 0.0, 500.0)}   # (FMU output, offset, scale)
+WEATHER_LAGS = [0, 1, 2, 3, 6, 12, 21, 22, 23, 24]       # hours back; 21-24: the same hours yesterday
+FORECAST_NAMES = [f"{k}_next{FORECAST_HOURS}h" for k in WEATHER]
+OBSERVATION_NAMES_FORECAST = OBSERVATION_NAMES + FORECAST_NAMES
+
 # reward: -(electricity, kWh) - W_COMFORT x (person-hours of PPD above 10 %)
 HEATING_COP = 4.6
 COOLING_EER = 5.4
@@ -78,10 +88,44 @@ def time_features(t):
             1.0 if weekday >= 5 else 0.0]
 
 
-def observation(values, t):
-    """The agent's observation from the FMU outputs `values` ({name: value}) at simulation time t."""
-    obs = [(values[name] - offset) / scale for name, offset, scale in OBSERVED]
-    return np.asarray(obs + time_features(t), dtype=np.float32)
+def observation(values, t, forecast=None):
+    """The agent's observation from the FMU outputs `values` ({name: value}) at simulation time t,
+    plus the weather forecast ({"T_out", "solar"}) if given."""
+    obs = [(values[name] - offset) / scale for name, offset, scale in OBSERVED] + time_features(t)
+    if forecast is not None:
+        obs += [(forecast[k] - offset) / scale for k, (_, offset, scale) in WEATHER.items()]
+    return np.asarray(obs, dtype=np.float32)
+
+
+def weather_features(history, t):
+    """Features of the weather forecast at time t (s): history = hourly means [{"T_out", "solar"}, ...],
+    the last one ending at t. Missing hours (start of a run) take the oldest one."""
+    row = [history[max(len(history) - 1 - lag, 0)][k] for k in WEATHER for lag in WEATHER_LAGS]
+    return row + time_features(t)[:4]
+
+
+WEATHER_FEATURE_NAMES = [f"{k}_lag{lag}" for k in WEATHER for lag in WEATHER_LAGS] + TIME_FEATURES[:4]
+
+
+class WeatherForecast:
+    """Keeps the hourly weather of the last day and predicts the next FORECAST_HOURS hours."""
+
+    def __init__(self, path):
+        import joblib
+        self.models = joblib.load(path)              # {"T_out": model, "solar": model}
+        self.history = []
+
+    def reset(self):
+        self.history = []
+
+    def push(self, hour_values):
+        """One hour of FMU outputs (list of {name: value}): stores its mean weather."""
+        self.history.append({k: float(np.mean([v[name] for v in hour_values])) for k, (name, _, _) in WEATHER.items()})
+        del self.history[:-(max(WEATHER_LAGS) + 1)]
+
+    def predict(self, t):
+        x = np.asarray([weather_features(self.history, t)])
+        return {k: float(m.predict(x)[0]) for k, m in self.models.items()}
 
 
 def fmu_inputs(season, agent_action):
@@ -115,8 +159,9 @@ class SeasonEnv(gymnasium.Env):
     episode_days=N: random N-day windows (training)."""
 
     def __init__(self, params, fmi_gym, fmu_source, season, first_segment=0, w_comfort=W_COMFORT,
-                 episode_days=None, seed=None):
+                 episode_days=None, seed=None, forecast_path=None):
         self.season = season
+        self.forecast = WeatherForecast(forecast_path) if forecast_path else None
         self.w_comfort = w_comfort
         self.segments = SEASONS[season]["segments"]
         self.episode = first_segment
@@ -144,8 +189,8 @@ class SeasonEnv(gymnasium.Env):
             os.chdir(self.home)
         n = len(SEASONS[season]["actions"])
         self.action_space = gymnasium.spaces.Box(-1.0, 1.0, shape=(n,), dtype=np.float32)
-        self.observation_space = gymnasium.spaces.Box(-np.inf, np.inf, shape=(len(OBSERVATION_NAMES),),
-                                                      dtype=np.float32)
+        n_obs = len(OBSERVATION_NAMES_FORECAST if self.forecast else OBSERVATION_NAMES)
+        self.observation_space = gymnasium.spaces.Box(-np.inf, np.inf, shape=(n_obs,), dtype=np.float32)
         self.last_values = None
 
     def _values(self, state):
@@ -176,7 +221,16 @@ class SeasonEnv(gymnasium.Env):
         fmu = self.env.fmu
         self._input_refs = [fmu.get_variable_valueref(n) for n in FMU_INPUTS]
         self._output_refs = [fmu.get_variable_valueref(n) for n in self.names]
-        return observation(self.last_values, self.env.fmu_time), {"segment": (start, end)}
+        if self.forecast:
+            self.forecast.reset()
+        return self.observe([self.last_values]), {"segment": (start, end)}
+
+    def observe(self, hour_values):
+        """The observation after one decision (hour_values: its FMU outputs, one dict per step)."""
+        if self.forecast is None:
+            return observation(hour_values[-1], self.env.fmu_time)
+        self.forecast.push(hour_values)
+        return observation(hour_values[-1], self.env.fmu_time, self.forecast.predict(self.env.fmu_time))
 
     def advance(self, inputs):
         """One FMU step, straight on pyfmi (fmi_gym.step() is ~8x slower): returns (outputs, done)."""
@@ -193,15 +247,17 @@ class SeasonEnv(gymnasium.Env):
         """One decision: DECISION_STEPS FMU steps, reward = their mean."""
         inputs = fmu_inputs(self.season, action)
         r = e = d = 0.0
+        hour = []
         for _ in range(DECISION_STEPS):
             values, done = self.advance(inputs)
+            hour.append(values)
             r += reward(values, self.w_comfort) / DECISION_STEPS
             e += energy_kwh(values)
             d += discomfort_ph(values)
             if done:
                 break
         info = {"energy_kwh": e, "discomfort_ph": d, "time": self.env.fmu_time, "inputs": inputs}
-        return observation(values, self.env.fmu_time), float(r), bool(done), False, info
+        return self.observe(hour), float(r), bool(done), False, info
 
     def close(self):
         try:
