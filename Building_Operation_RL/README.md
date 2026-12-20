@@ -13,6 +13,7 @@ Operation phase: Res-Flat2 controlled by two RL agents (one per season), compare
 | `ai/controller.py` | The controller service: hourly decisions of the chosen agents (`models/*_agent.zip`), season from `rl_env.season_of`. |
 | `devices/gateway.py` | The building's devices on MQTT: 38 sensors, 5 RL inputs, sync handshake. |
 | `iot/subscriber.py` | Stores sensors and commands in InfluxDB (`base_building`, `controlled_building`). |
+| `iot/RL_comparison.ipynb` | Final comparison of the two Control room runs, read from InfluxDB: year and season indicators, months, CO2 bands, one winter and one summer week. |
 | `field_reference/` | What "Export FMU" produced on the first computer: `parameters.py`, `export_info.json`, `points.yaml` and the two FMUs. |
 
 | | Winter agent | Summer agent |
@@ -111,8 +112,10 @@ Example query: `SELECT mean(value) FROM sensor WHERE point='Zone_Mean_Air_Temper
 5. Services: Start `ai/controller.py` (log "Connected, waiting for the controlled run.").
 6. **Controlled run**: Building > Run *controlled*, Mode *sync*, Start. The controller's log prints the season and
    the 5 inputs once a week. Wait for "finished", then Stop the controller and the subscriber.
-7. The data of the two runs are in `base_building` and `controlled_building` (Grafana data sources of the same name,
-   or the notebooks): compare energy (`rl_env.energy_kwh`), comfort (`rl_env.discomfort_ph`, PPD > 20 %) and CO2.
+7. The data of the two runs are in `base_building` and `controlled_building` (Grafana data sources of the same name).
+   Copy `iot/RL_comparison.ipynb` into the session's `Workspace/iot/` and run it: energy, comfort (PPD) and CO2 of
+   both runs. Its results should agree with the training's evaluation (equivalent electricity 279 / 255 kWh,
+   PPD excess 286 / 51 person-h); on the evaluation CSVs it gives exactly those.
 
 Tested on 2-day runs (days 105-107): every sensor value of both runs stored (289 steps x 38), 49 decisions x 5
 commands; from the second hour on the commands match the offline evaluation (`eval_rl_w2.csv.gz`) within ~0.1.
