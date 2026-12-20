@@ -7,6 +7,7 @@ Operation phase: Res-Flat2 controlled by two RL agents (one per season), compare
 |---|---|
 | `model/Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL.idf` | The model to upload: the rules of C3 plus 5 FMU inputs (`RL_HeatSP`, `RL_CoolSP`, `RL_BlindE`, `RL_BlindS`, `RL_NatVent`) and 38 outputs. An input < 0 (or the EnergyPlus warm-up) leaves the quantity to the rule. |
 | `model/make_rl_idf.py` | How the RL inputs were added to the C3 model (`python make_rl_idf.py in.idf out.idf`); afterwards the 4 `Zone Air System Sensible Cooling Energy` outputs were deleted by hand. |
+| `model/fix_meter_outputs.py` | Applied last (see below): the meter outputs report once per zone time step. |
 | `ai/rl_env.py` | Season environments: segments, observation, action -> FMU inputs (-1 for what the season does not control), reward. `controller.py` must import it too. |
 | `ai/RL_training.ipynb` | Training (PPO, parallel FMU copies) and evaluation RL vs rules, from the platform's `AgentTraining.ipynb`. |
 | `field_reference/` | What "Export FMU" produced on the first computer: `parameters.py`, `export_info.json`, `points.yaml` and the two FMUs. |
@@ -16,23 +17,50 @@ Operation phase: Res-Flat2 controlled by two RL agents (one per season), compare
 | Period | 15 Oct - 15 Apr (1 Jan - 15 Apr and 15 Oct - 31 Dec) | 16 Apr - 14 Oct |
 | Actions | heating setpoint 12-22 °C, east blinds, south blinds | cooling setpoint 24-30 °C, east blinds, south blinds, natural ventilation 0-1 |
 
-Reward per 10-min step: -(heating HVAC / 4.6 + cooling / 5.4 + lighting, kWh) - `W_COMFORT` x (person-hours of PPD above 10 %).
+The agents decide once per hour (inputs held for 6 FMU steps of 10 min). Training episodes are random
+28-day windows of the season; the evaluation runs the whole year.
+
+Reward per 10-min step (the agent gets the mean over its hour): -(heating HVAC / 4.6 + cooling / 5.4 + lighting, kWh) - `W_COMFORT` x (person-hours of PPD above 10 %).
+
+## Meter outputs: fixed on 20 Dec 2026
+
+The platform reads every meter through an EMS sensor and an `EnergyManagementSystem:OutputVariable` with
+`Summed, SystemTimestep`. When EnergyPlus splits a 10-min zone step into shorter HVAC steps, the meter value of
+the whole zone step is added at every HVAC step, i.e. counted several times. Same rules, one year:
+
+| kWh | EnergyPlus meters | FMU before the fix | FMU after the fix |
+|---|---|---|---|
+| Heating HVAC | 530.2 | 556.2 | 530.2 |
+| Cooling | 344.0 | 409.0 | 344.0 |
+| Lights | 99.5 | 131.6 | 99.5 |
+| Hot water | 857.4 | 1246.6 | 857.4 |
+
+`fix_meter_outputs.py` sets those output variables to `ZoneTimestep`. The idf in `model/` and the FMUs in
+`field_reference/` are fixed (the FMUs by replacing the idf inside them). The first training (models and
+`outputs/eval_*.csv.gz` of 20 Dec) used the old FMU and is to be redone. The Annual-run results of the rule study
+(B, C, C2, C3) were read the same way and are too high by the same amounts.
+
+**The FMU inputs must always be sent.** An input the master never sets is 0 for EnergyPlus, not its start value
+-1: blinds forced open and natural ventilation off. This holds for the baseline FMU too (it keeps the 5 inputs):
+the gateway must send -1 to all 5 inputs in the baseline run.
 
 ## Running it on another computer
 
 1. **New session** on the platform, upload `model/Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL.idf` and the weather file
    `Torino_IT-hour.epw`. Do **not** apply an instrument kit (e.g. "Comfort control"): the model already has its sensors
    and inputs.
-2. **Export FMU** with the roles of `field_reference/parameters.py`:
+2. Copy the 5 files of `field_reference/` into the platform's `Field/` folder: they are the fixed FMUs and their
+   `parameters.py`. (An "Export FMU" may write the meter outputs with `SystemTimestep` again; if you export, check
+   `ZoneTimestep` in the idf inside the new FMU or fix it with `fix_meter_outputs.py`.) The roles of that export were:
    * the 38 outputs: role *observation*;
    * the 5 inputs: role *action*, ranges `RL_HeatSP` 12-22, `RL_CoolSP` 24-30, `RL_BlindE` / `RL_BlindS` / `RL_NatVent` 0-1.
 
    Then compare the new `Field/parameters.py` with `field_reference/parameters.py` (`action_names`, `action_min`,
    `action_max`, the 38 `observation_names`).
-   *Shortcut*: copy the 5 files of `field_reference/` into the platform's `Field/` folder instead of exporting.
 3. Copy `ai/rl_env.py` and `ai/RL_training.ipynb` into the session's `Workspace/ai/`.
 4. Open `ai/RL_training.ipynb` in the platform's Jupyter, run the cells in order. Settings in the second cell:
-   `N_ENVS` (parallel FMU copies: about half the CPUs given to Docker, ~0.7 GB of memory each) and `EPISODES`.
+   `N_ENVS` (parallel FMU copies, ~0.7 GB of memory each) and `TRAIN_DECISIONS` (300 000 hourly decisions per
+   season; on the second computer 316 000 FMU steps took about 2 min with 8 environments, so expect 20-30 min per season).
    The winter training cell prints its speed (steps/s) at the end; the models go to `Workspace/ai/models/`.
 
 Speed on the first computer (Apple M4, x86 containers emulated): 5 ms per FMU step when stepping the FMU directly

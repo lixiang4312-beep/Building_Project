@@ -5384,37 +5384,37 @@ ENERGYMANAGEMENTSYSTEM:OUTPUTVARIABLE,
     DistrictHeating_Facility,    !- Name
     DistrictHeating_Facility,    !- EMS Variable Name
     Summed,                   !- Type of Data in Variable
-    SystemTimestep;           !- Update Frequency
+    ZoneTimestep;           !- Update Frequency
 
 ENERGYMANAGEMENTSYSTEM:OUTPUTVARIABLE,
     DistrictCooling_Facility,    !- Name
     DistrictCooling_Facility,    !- EMS Variable Name
     Summed,                   !- Type of Data in Variable
-    SystemTimestep;           !- Update Frequency
+    ZoneTimestep;           !- Update Frequency
 
 ENERGYMANAGEMENTSYSTEM:OUTPUTVARIABLE,
     DistrictHeating_HVAC,     !- Name
     DistrictHeating_HVAC,     !- EMS Variable Name
     Summed,                   !- Type of Data in Variable
-    SystemTimestep;           !- Update Frequency
+    ZoneTimestep;           !- Update Frequency
 
 ENERGYMANAGEMENTSYSTEM:OUTPUTVARIABLE,
     InteriorLights_Electricity,    !- Name
     InteriorLights_Electricity,    !- EMS Variable Name
     Summed,                   !- Type of Data in Variable
-    SystemTimestep;           !- Update Frequency
+    ZoneTimestep;           !- Update Frequency
 
 ENERGYMANAGEMENTSYSTEM:OUTPUTVARIABLE,
     WaterSystems_DistrictHeating,    !- Name
     WaterSystems_DistrictHeating,    !- EMS Variable Name
     Summed,                   !- Type of Data in Variable
-    SystemTimestep;           !- Update Frequency
+    ZoneTimestep;           !- Update Frequency
 
 ENERGYMANAGEMENTSYSTEM:OUTPUTVARIABLE,
     DistrictHeating_Plant,    !- Name
     DistrictHeating_Plant,    !- EMS Variable Name
     Summed,                   !- Type of Data in Variable
-    SystemTimestep;           !- Update Frequency
+    ZoneTimestep;           !- Update Frequency
 
 ENERGYMANAGEMENTSYSTEM:InternalVariable,
     people_Flat2_Zone1,       !- Name
