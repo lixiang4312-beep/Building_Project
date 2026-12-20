@@ -10,6 +10,9 @@ Operation phase: Res-Flat2 controlled by two RL agents (one per season), compare
 | `model/fix_meter_outputs.py` | Applied last (see below): the meter outputs report once per zone time step. |
 | `ai/rl_env.py` | Season environments: segments, observation, action -> FMU inputs (-1 for what the season does not control), reward. `controller.py` must import it too. |
 | `ai/RL_training.ipynb` | Training (PPO, parallel FMU copies) and evaluation RL vs rules, from the platform's `AgentTraining.ipynb`. |
+| `ai/controller.py` | The controller service: hourly decisions of the chosen agents (`models/*_agent.zip`), season from `rl_env.season_of`. |
+| `devices/gateway.py` | The building's devices on MQTT: 38 sensors, 5 RL inputs, sync handshake. |
+| `iot/subscriber.py` | Stores sensors and commands in InfluxDB (`base_building`, `controlled_building`). |
 | `field_reference/` | What "Export FMU" produced on the first computer: `parameters.py`, `export_info.json`, `points.yaml` and the two FMUs. |
 
 | | Winter agent | Summer agent |
@@ -21,6 +24,14 @@ Algorithm: SAC (stable-baselines3), one pair of agents per comfort weight w = 1,
 trade-off plot (equivalent electricity vs PPD > 20 %); the chosen pair is copied to `models/winter_agent.zip` and
 `models/summer_agent.zip` for `controller.py`. The agent's setpoint ranges (16-22, 24-28) are narrower than those of
 the FMU export (12-22, 24-30, clamped by the EMS).
+
+Result of the SAC training (commit 1d06b4f, whole year, same weather as the training):
+
+| | Rules C3 | RL w=1 | RL w=2 (chosen) | RL w=4 |
+|---|---|---|---|---|
+| Equivalent electricity kWh | 279 | 232 | 255 | 278 |
+| PPD excess, person-h | 286 | 89 | 51 | 40 |
+| PPD > 20 %, % of person-h | 4.3 | 0.11 | 0.19 | 0.30 |
 
 Earlier runs: PPO with 10-min decisions (old FMU, 20 Dec) and PPO with hourly decisions (fixed FMU, commit 3fb808c):
 the second used 57 % less equivalent electricity than the rules (119 vs 279 kWh) but PPD > 20 % in 19.7 % of the
@@ -75,3 +86,34 @@ the gateway must send -1 to all 5 inputs in the baseline run.
 
 Speed on the first computer (Apple M4, x86 containers emulated): 5 ms per FMU step when stepping the FMU directly
 (`SeasonEnv.advance`), 44 ms through `fmi_gym.step()`.
+
+## Running the building in the Control room
+
+MQTT topics (`<run>` = `baseline` | `controlled`):
+
+| Topic | Payload | From |
+|---|---|---|
+| `resflat2/<run>/sensor/<FMU output>` | `{"value", "ts"}` every step | gateway |
+| `resflat2/<run>/tick` | `{"step", "time", "ts"}` after the sensors of each step | gateway |
+| `resflat2/controlled/command/<RL input>` | `{"value"}`, -1 = the rule | controller (on the hour) |
+| `resflat2/controlled/ack` | `{"step"}` | controller (every tick) |
+
+InfluxDB (databases `base_building` and `controlled_building`): `sensor,point=<FMU output> value=...` and
+`command,point=<RL input> value=...` at the simulated time, values in FMU units (meters in J per 10-min step).
+Example query: `SELECT mean(value) FROM sensor WHERE point='Zone_Mean_Air_Temperature_ZONA1' GROUP BY time(1h)`.
+
+1. `Field/` must hold the fixed FMUs (`field_reference/`), `Field/parameters.py` the whole year (start 0, final 365 days).
+2. Copy into the session's `Workspace/`: `devices/gateway.py`, `iot/subscriber.py`, `ai/controller.py`, `ai/rl_env.py`,
+   and the chosen agents `ai/models/winter_agent.zip`, `ai/models/summer_agent.zip`.
+3. **BMS > Control room > Services**: Start `iot/subscriber.py` (state running, log "Connected, storing ...").
+4. **Baseline run**: Building > Run *baseline*, Mode *fast*, Start. The gateway sends -1 to the 5 inputs (the rules).
+   Wait for "finished". The subscriber's log prints the simulated date once a week.
+5. Services: Start `ai/controller.py` (log "Connected, waiting for the controlled run.").
+6. **Controlled run**: Building > Run *controlled*, Mode *sync*, Start. The controller's log prints the season and
+   the 5 inputs once a week. Wait for "finished", then Stop the controller and the subscriber.
+7. The data of the two runs are in `base_building` and `controlled_building` (Grafana data sources of the same name,
+   or the notebooks): compare energy (`rl_env.energy_kwh`), comfort (`rl_env.discomfort_ph`, PPD > 20 %) and CO2.
+
+Tested on 2-day runs (days 105-107): every sensor value of both runs stored (289 steps x 38), 49 decisions x 5
+commands; from the second hour on the commands match the offline evaluation (`eval_rl_w2.csv.gz`) within ~0.1.
+Other `.py` files in `Workspace/ai` (e.g. `rl_env.py`) also appear as services: do not start them.
