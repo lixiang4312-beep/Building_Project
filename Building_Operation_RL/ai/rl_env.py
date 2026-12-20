@@ -44,9 +44,9 @@ SEASONS = {
         "actions": ["RL_CoolSP_FMU", "RL_BlindE_FMU", "RL_BlindS_FMU", "RL_NatVent_FMU"],
     },
 }
-ACTION_RANGE = {                # what the agent may choose (same as the ranges of the FMU export)
-    "RL_HeatSP_FMU": (12.0, 22.0),
-    "RL_CoolSP_FMU": (24.0, 30.0),
+ACTION_RANGE = {                # what the agent may choose: narrower than the FMU export (12-22, 24-30), which
+    "RL_HeatSP_FMU": (16.0, 22.0),  # the EMS clamps; setpoints outside these are of no use to the occupants and
+    "RL_CoolSP_FMU": (24.0, 28.0),  # only waste exploration
     "RL_BlindE_FMU": (0.0, 1.0),
     "RL_BlindS_FMU": (0.0, 1.0),
     "RL_NatVent_FMU": (0.0, 1.0),

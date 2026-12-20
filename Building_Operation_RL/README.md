@@ -15,7 +15,16 @@ Operation phase: Res-Flat2 controlled by two RL agents (one per season), compare
 | | Winter agent | Summer agent |
 |---|---|---|
 | Period | 15 Oct - 15 Apr (1 Jan - 15 Apr and 15 Oct - 31 Dec) | 16 Apr - 14 Oct |
-| Actions | heating setpoint 12-22 °C, east blinds, south blinds | cooling setpoint 24-30 °C, east blinds, south blinds, natural ventilation 0-1 |
+| Actions | heating setpoint 16-22 °C, east blinds, south blinds | cooling setpoint 24-28 °C, east blinds, south blinds, natural ventilation 0-1 |
+
+Algorithm: SAC (stable-baselines3), one pair of agents per comfort weight w = 1, 2, 4, compared with the rules on a
+trade-off plot (equivalent electricity vs PPD > 20 %); the chosen pair is copied to `models/winter_agent.zip` and
+`models/summer_agent.zip` for `controller.py`. The agent's setpoint ranges (16-22, 24-28) are narrower than those of
+the FMU export (12-22, 24-30, clamped by the EMS).
+
+Earlier runs: PPO with 10-min decisions (old FMU, 20 Dec) and PPO with hourly decisions (fixed FMU, commit 3fb808c):
+the second used 57 % less equivalent electricity than the rules (119 vs 279 kWh) but PPD > 20 % in 19.7 % of the
+person-hours (rules 4.3 %), and scored worse than the rules on its own reward.
 
 The agents decide once per hour (inputs held for 6 FMU steps of 10 min). Training episodes are random
 28-day windows of the season; the evaluation runs the whole year.
@@ -59,9 +68,10 @@ the gateway must send -1 to all 5 inputs in the baseline run.
    `action_max`, the 38 `observation_names`).
 3. Copy `ai/rl_env.py` and `ai/RL_training.ipynb` into the session's `Workspace/ai/`.
 4. Open `ai/RL_training.ipynb` in the platform's Jupyter, run the cells in order. Settings in the second cell:
-   `N_ENVS` (parallel FMU copies, ~0.7 GB of memory each) and `TRAIN_DECISIONS` (300 000 hourly decisions per
-   season; on the second computer 316 000 FMU steps took about 2 min with 8 environments, so expect 20-30 min per season).
-   The winter training cell prints its speed (steps/s) at the end; the models go to `Workspace/ai/models/`.
+   `N_ENVS` (parallel FMU copies, ~0.7 GB of memory each), `TRAIN_DECISIONS` (300 000 hourly decisions per season),
+   `WEIGHTS` and `ALGO`. The training loop trains 2 seasons x 3 weights (PPO took ~6 min per agent on the second
+   computer; SAC does more computing per decision). Each agent prints its time; the models go to `Workspace/ai/models/`.
+   Then run the evaluation, look at the table and the plot, set `CHOSEN_W` and run the last cell.
 
 Speed on the first computer (Apple M4, x86 containers emulated): 5 ms per FMU step when stepping the FMU directly
 (`SeasonEnv.advance`), 44 ms through `fmi_gym.step()`.
