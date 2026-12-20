@@ -7,3 +7,5 @@
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+# RL training checkpoints stay local (the final models are ai/models/<season>_agent.zip)
+*_ckpt_*_steps.zip
