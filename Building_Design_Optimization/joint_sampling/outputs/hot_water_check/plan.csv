@@ -1,0 +1,4 @@
+design_id,External walls thickness _Insulation_.0001,Roof thickness MW Glass Wool (rolls)_.0001,Glazing flats,Window-to-wall ratio (flats),Shading outdoor temperature setpoint (flats),Natural ventilation air changes per hour,Natural ventilation minimum indoor temperature,Natural ventilation delta temperature,Blind slat angle (flats)
+Original model,0.0001,0.0001,Dbl LoE (e2=.1) Clr 6mm/13mm Arg - 1001,0.2745333333333332,24.0,1.0,18.0,2.0,45.0
+Final,0.1999967619081663,0.2998247543759632,Trp LoE (e2=e5=.1) Clr 3mm/13mm Arg - 1003,0.1640615858012309,18.710101027472454,5.995434883902138,22.4992487422345,0.0042535167015166,31.289981620451016
+SOBOL001,0.1154529762454331,0.27364286389201875,Dbl LoE (e2=.1) Clr 6mm/13mm Arg - 1001,0.24315420007333158,16.339765269309282,1.8632016559131444,20.524848867207766,0.5906533012166619,29.367009792476892
