@@ -15,7 +15,7 @@ missing. The other notebooks are how the study got there.
 | 07_PMV_check | Key designs simulated again with PMV outputs | results used in Final_study |
 | 08_Range_check | Is any parameter range holding the design back? (none) | conclusion in Final_study |
 | 09_Front_refinement | Rolling front search: step 5 of the training data | in Final_study |
-| 10_Hot_water_check | Is the hot water in the heating meter the same for every design? | to run (3 simulations) |
+| 10_Hot_water_check | Is the hot water in the heating meter the same for every design? (yes: 857.4 kWh) | conclusion to carry into Final_study |
 | Final_study | The study, the final design and its check | **the result** |
 
 `rolling.py` holds the rolling steps (Sobol, rolling LHS, rolling search, rolling front search) and their limits.
