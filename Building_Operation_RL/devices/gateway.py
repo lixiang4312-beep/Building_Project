@@ -1,17 +1,6 @@
 #!/usr/bin/env python3
 """
-gateway.py -- the field devices of Res-Flat2 on MQTT.
-
-Topics (<run> = baseline | controlled, so the two runs never mix):
-
-    resflat2/<run>/sensor/<FMU output>    {"value": float, "ts": simulated ISO time}   every step
-    resflat2/<run>/tick                   {"step": n, "time": s, "ts": ...}            after the sensors of every step
-    resflat2/<run>/ack                    {"step": n}       the controller has decided (sync mode only)
-    resflat2/controlled/command/<input>   {"value": float}  the 5 RL inputs; -1 = the rule in the idf decides
-
-Actuators (the 5 RL inputs of the EMS): every input is sent at every step. An input
-that is never set reads 0 in EnergyPlus (not -1), so the baseline run sends -1 to all
-five, and the controlled run starts at -1 until the controller sends something.
+gateway.py -- the devices of Res-Flat2: 38 sensors and the 5 RL inputs, on MQTT.
 """
 import json
 import os
@@ -27,13 +16,27 @@ STEP_SECONDS = float(os.getenv("SBEP_STEP_SECONDS", "1.0"))
 MQTT_BROKER_URL = os.getenv("MQTT_BROKER_URL", "mosquitto")
 MQTT_BROKER_PORT = int(os.getenv("MQTT_BROKER_PORT", "1883"))
 
-PREFIX = f"resflat2/{RUN}"
-RL_INPUTS = ["RL_HeatSP_FMU", "RL_CoolSP_FMU", "RL_BlindE_FMU", "RL_BlindS_FMU", "RL_NatVent_FMU"]
-RULE = -1.0            # an RL input below 0 hands that actuator back to the rule
-ACK_TIMEOUT = 10.0     # s; sync mode goes on without the controller after this
 
-commands = {name: RULE for name in RL_INPUTS}   # last value received per input
+# ===========================================================================
+# 1. Your devices
+# ===========================================================================
+# Sensors: every FMU output. Actuators: the 5 RL inputs, -1 = the rule of the idf.
+# Every input is sent at every step: an input never set is 0 in EnergyPlus, not -1.
+RL_INPUTS = ["RL_HeatSP_FMU", "RL_CoolSP_FMU", "RL_BlindE_FMU", "RL_BlindS_FMU", "RL_NatVent_FMU"]
+RULE = -1.0
+commands = {name: RULE for name in RL_INPUTS}
 lock = threading.Lock()
+
+
+# ===========================================================================
+# 2. Topics and payloads
+# ===========================================================================
+#   resflat2/<run>/sensor/<FMU output>    {"value", "ts"}            every step
+#   resflat2/<run>/tick                   {"step", "time", "ts"}     after the sensors of a step
+#   resflat2/<run>/ack                    {"step"}                   from the controller (sync)
+#   resflat2/controlled/command/<input>   {"value"}                  from the controller
+PREFIX = f"resflat2/{RUN}"
+ACK_TIMEOUT = 10.0      # s
 acked = threading.Condition()
 last_ack = -1
 
@@ -62,9 +65,12 @@ def publish_step(client, out):
     for name, value in out["values"].items():
         client.publish(f"{PREFIX}/sensor/{name}", json.dumps({"value": value, "ts": out["ts"]}), qos=1)
     tick = client.publish(f"{PREFIX}/tick", json.dumps({"step": out["step"], "time": out["time"], "ts": out["ts"]}), qos=1)
-    tick.wait_for_publish()     # the broker has the whole step: nothing piles up in "fast" mode
+    tick.wait_for_publish()     # otherwise "fast" mode queues messages faster than they are sent
 
 
+# ===========================================================================
+# 3. The gateway
+# ===========================================================================
 def wait(step):
     if MODE == "scaled":
         threading.Event().wait(STEP_SECONDS)
@@ -74,13 +80,12 @@ def wait(step):
                 print(f"step {step}: no ack after {ACK_TIMEOUT:g} s, going on", flush=True)
 
 
-def main():
+def run_gateway():
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"resflat2_gateway_{RUN}")
     client.on_connect = on_connect
     client.on_message = on_message
     client.connect(MQTT_BROKER_URL, MQTT_BROKER_PORT)
     client.loop_start()
-
     try:
         with Building(RUN) as b:
             print(f"Run {RUN}, mode {MODE}: {b.steps_total} steps of {b.step_size:g} s", flush=True)
@@ -94,15 +99,30 @@ def main():
                 with lock:
                     b.set_many(commands)
                 out = b.step()
-                if out["step"] % 1008 == 0:              # once a week of simulated time
+                if out["step"] % 1008 == 0:      # once a week
                     print(f"{out['ts']}  step {out['step']}/{b.steps_total}  inputs {commands}", flush=True)
     except BuildingStopped as e:
         print(f"EnergyPlus stopped: {e}", flush=True)
         sys.exit(1)
     finally:
-        client.disconnect()      # sends what is still queued, then the loop can stop
+        client.disconnect()
         client.loop_stop()
     print("Run finished.", flush=True)
+
+
+# ===========================================================================
+# Given: list what your building exposes
+# ===========================================================================
+def show_building():
+    """Print the FMU outputs (sensors) and inputs (actuators) of this run."""
+    with Building(RUN, publish_status=False) as b:
+        print(f"Run {RUN}: {b.steps_total} steps of {b.step_size:g} s", flush=True)
+        print("FMU outputs (sensors):  ", b.outputs, flush=True)
+        print("FMU inputs (actuators): ", b.inputs, flush=True)
+
+
+def main():
+    run_gateway()
 
 
 if __name__ == "__main__":

@@ -1,21 +1,8 @@
-"""Season environments for the RL control of Res-Flat2, shared by the training notebook and ai/controller.py.
+"""Season environments for the RL control of Res-Flat2, shared by RL_training.ipynb and controller.py.
 
-The FMU has 5 inputs (RL_HeatSP_FMU, RL_CoolSP_FMU, RL_BlindE_FMU, RL_BlindS_FMU, RL_NatVent_FMU).
-A negative input hands that quantity back to the model's own rule (EMS programs, see make_rl_idf.py).
-Two agents, one per season, each controls only its own actions; the others are sent -1:
-
-    winter  15 Oct - 15 Apr  heating setpoint, east blinds, south blinds
-    summer  16 Apr - 14 Oct  cooling setpoint, east blinds, south blinds, natural ventilation
-
-The model's run period is one calendar year (2002), so the winter is run as two segments
-(1 Jan - 15 Apr and 15 Oct - 31 Dec), used in turn as episodes.
-
-Training episodes are random windows of EPISODE_DAYS days inside the season (many short, different
-episodes learn faster than a few half-year ones); the evaluation runs the whole segments. The agent
-decides once per hour (DECISION_STEPS FMU steps of 10 min with the same inputs).
-
-Everything the controller needs to act exactly like the training (the observation vector, the
-scaling, the mapping of the agent's action to the FMU inputs) is in this file: import it from both.
+winter (15 Oct - 15 Apr): heating setpoint, east and south blinds
+summer (16 Apr - 14 Oct): cooling setpoint, east and south blinds, natural ventilation
+Inputs a season does not control are sent -1: the rule of the idf decides.
 """
 import os
 import shutil
@@ -26,13 +13,13 @@ import gymnasium
 import numpy as np
 
 DAY = 86400
-STEP = 600                      # s, 6 time steps per hour
-DECISION_STEPS = 6              # the agent decides every DECISION_STEPS FMU steps (1 h); controller.py must too
-EPISODE_DAYS = 28               # length of a training episode
-YEAR_START_WEEKDAY = 1          # 1 Jan 2002 was a Tuesday (Monday = 0), the year of the model's RunPeriod
+STEP = 600                      # s
+DECISION_STEPS = 6              # one decision per hour
+EPISODE_DAYS = 28               # training episode
+YEAR_START_WEEKDAY = 1          # 1 Jan 2002 (RunPeriod) was a Tuesday
 
 FMU_INPUTS = ["RL_HeatSP_FMU", "RL_CoolSP_FMU", "RL_BlindE_FMU", "RL_BlindS_FMU", "RL_NatVent_FMU"]
-RULE = -1.0                     # input value that hands the quantity back to the rule
+RULE = -1.0
 
 SEASONS = {
     "winter": {
@@ -44,9 +31,9 @@ SEASONS = {
         "actions": ["RL_CoolSP_FMU", "RL_BlindE_FMU", "RL_BlindS_FMU", "RL_NatVent_FMU"],
     },
 }
-ACTION_RANGE = {                # what the agent may choose: narrower than the FMU export (12-22, 24-30), which
-    "RL_HeatSP_FMU": (16.0, 22.0),  # the EMS clamps; setpoints outside these are of no use to the occupants and
-    "RL_CoolSP_FMU": (24.0, 28.0),  # only waste exploration
+ACTION_RANGE = {
+    "RL_HeatSP_FMU": (16.0, 22.0),
+    "RL_CoolSP_FMU": (24.0, 28.0),
     "RL_BlindE_FMU": (0.0, 1.0),
     "RL_BlindS_FMU": (0.0, 1.0),
     "RL_NatVent_FMU": (0.0, 1.0),
@@ -54,25 +41,25 @@ ACTION_RANGE = {                # what the agent may choose: narrower than the F
 
 ZONES = ["ZONA1", "ZONA2", "ZONA3", "ZONA4"]
 SHADE = "Surface_Shading_Device_Is_On_Time_Fraction_{}_0_0_0_0_0_WIN"
-# FMU outputs the agent sees, with (offset, scale): the agent gets (value - offset) / scale
+# (FMU output, offset, scale): the agent sees (value - offset) / scale
 OBSERVED = (
     [("Site_Outdoor_Air_Drybulb_Temperature", 10.0, 10.0),
      ("Site_Direct_Solar_Radiation_Rate_per_Area", 0.0, 500.0)]
     + [(f"Zone_Mean_Air_Temperature_{z}", 22.0, 4.0) for z in ZONES]
     + [(f"Zone_Thermal_Comfort_Fanger_Model_PPD_{z}", 0.0, 50.0) for z in ZONES]
     + [(f"Zone_People_Occupant_Count_{z}", 0.0, 1.0) for z in ZONES]
-    + [(SHADE.format(w), 0.0, 1.0) for w in ("ZONA1_WALL_2", "ZONA1_WALL_8")]   # east / south blind now
+    + [(SHADE.format(w), 0.0, 1.0) for w in ("ZONA1_WALL_2", "ZONA1_WALL_8")]   # east, south blind
     + [("Zone_Ventilation_Air_Change_Rate_ZONA1", 0.0, 6.0)]
 )
 TIME_FEATURES = ["hour_sin", "hour_cos", "day_sin", "day_cos", "weekend"]
 OBSERVATION_NAMES = [name for name, _, _ in OBSERVED] + TIME_FEATURES
 
-# reward: -(equivalent electricity, kWh) - W_COMFORT * (person-hours of PPD above 10 %)
-HEATING_COP = 4.6               # same conversion as the design optimisation
+# reward: -(electricity, kWh) - W_COMFORT x (person-hours of PPD above 10 %)
+HEATING_COP = 4.6
 COOLING_EER = 5.4
-PPD_FREE = 10.0                 # %, EN 16798-1 category II
-W_COMFORT = 1.0                 # kWh per person-hour of PPD excess (C3: both terms are of the same size)
-REWARD_SCALE = 100.0            # x mean over the hour: rewards of about 1 per decision help PPO
+PPD_FREE = 10.0                 # %
+W_COMFORT = 1.0
+REWARD_SCALE = 100.0
 
 
 def season_of(t):
@@ -124,12 +111,8 @@ def reward(values, w_comfort=W_COMFORT):
 
 
 class SeasonEnv(gymnasium.Env):
-    """A gymnasium environment for one season, on its own copy of the FMU in its own temporary folder.
-
-    `params` is the parameter dict of Field/parameters.py; `fmi_gym` is the class from fmi_mlc.
-    episode_days=None: episodes run the season's segments in turn, starting with segment `first_segment`
-    (evaluation). episode_days=N: every episode is a random N-day window of the season (training).
-    """
+    """One season on its own copy of the FMU. episode_days=None: the whole segments (evaluation);
+    episode_days=N: random N-day windows (training)."""
 
     def __init__(self, params, fmi_gym, fmu_source, season, first_segment=0, w_comfort=W_COMFORT,
                  episode_days=None, seed=None):
@@ -139,8 +122,7 @@ class SeasonEnv(gymnasium.Env):
         self.episode = first_segment
         self.episode_days = episode_days
         self.rng = np.random.default_rng(seed)
-        self.home = os.getcwd()             # where to come back after the FMU moved the process
-        # EnergyPlus writes its output in the working folder: one folder per environment
+        self.home = os.getcwd()             # the FMU changes the working folder
         self.workdir = tempfile.mkdtemp(prefix=f"rl_{season}_")
         shutil.copy(fmu_source, self.workdir)
         p = dict(params)
@@ -151,8 +133,8 @@ class SeasonEnv(gymnasium.Env):
         p["observation_min"] = np.full(len(p["observation_names"]), -1e12)
         p["observation_max"] = np.full(len(p["observation_names"]), 1e12)
         p["reward_names"] = []
-        p["fmu_warmup_time"] = None       # fmi_gym's warm-up forces action 0: blinds open, no ventilation
-        p["store_data"] = False           # keeping every step in a DataFrame slows a long episode down
+        p["fmu_warmup_time"] = None       # fmi_gym's warm-up would force every input to 0
+        p["store_data"] = False
         p["reset_on_init"] = False
         self.names = list(p["observation_names"])
         os.chdir(self.workdir)
@@ -172,7 +154,7 @@ class SeasonEnv(gymnasium.Env):
     def _next_window(self):
         if self.episode_days is None:
             start, end = self.segments[self.episode % len(self.segments)]
-        else:   # a segment chosen in proportion to its length, then a random start day inside it
+        else:
             lengths = np.array([e - s - self.episode_days + 1 for s, e in self.segments], dtype=float)
             k = self.rng.choice(len(self.segments), p=lengths / lengths.sum())
             start = int(self.segments[k][0] + self.rng.integers(0, lengths[k]))
@@ -187,21 +169,17 @@ class SeasonEnv(gymnasium.Env):
         self.env.episode_duration = (end - start) * DAY     # fmi_gym computes it once in __init__
         os.chdir(self.workdir)
         try:
-            state = self.env.reset()                        # reloads the FMU and initializes it at start
+            state = self.env.reset()
         finally:
             os.chdir(self.home)
         self.last_values = self._values(state)
-        fmu = self.env.fmu                                  # value references of the reloaded FMU
+        fmu = self.env.fmu
         self._input_refs = [fmu.get_variable_valueref(n) for n in FMU_INPUTS]
         self._output_refs = [fmu.get_variable_valueref(n) for n in self.names]
         return observation(self.last_values, self.env.fmu_time), {"segment": (start, end)}
 
     def advance(self, inputs):
-        """Send the 5 FMU inputs ({name: value}), simulate one step, return (FMU outputs, done).
-
-        fmi_gym.step() builds several pandas DataFrames per step, which costs ~10x the EnergyPlus step
-        in this container: after fmi_gym has loaded and initialized the FMU, the steps go straight to it.
-        """
+        """One FMU step, straight on pyfmi (fmi_gym.step() is ~8x slower): returns (outputs, done)."""
         env, fmu = self.env, self.env.fmu
         fmu.set_real(self._input_refs, [inputs[n] for n in FMU_INPUTS])
         fmu.do_step(current_t=env.fmu_time, step_size=STEP)
@@ -212,7 +190,7 @@ class SeasonEnv(gymnasium.Env):
         return values, done
 
     def step(self, action):
-        """One decision: the same inputs for DECISION_STEPS FMU steps; reward = mean of their rewards."""
+        """One decision: DECISION_STEPS FMU steps, reward = their mean."""
         inputs = fmu_inputs(self.season, action)
         r = e = d = 0.0
         for _ in range(DECISION_STEPS):
@@ -226,11 +204,9 @@ class SeasonEnv(gymnasium.Env):
         return observation(values, self.env.fmu_time), float(r), bool(done), False, info
 
     def close(self):
-        # Terminating the EnergyPlus FMU moves the process into the FMU's folder (and, if the episode
-        # was not finished, lets EnergyPlus run to the stop time first): come back before deleting it.
         try:
             self.env.close()
         finally:
             os.chdir(self.home)
-            time.sleep(1)                                   # let EnergyPlus finish its last files
+            time.sleep(1)
             shutil.rmtree(self.workdir, ignore_errors=True)
