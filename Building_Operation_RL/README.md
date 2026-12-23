@@ -54,6 +54,10 @@ Training (`RL_training.ipynb`, SAC, whole-year evaluation, same weather as the t
 The agents decide once per hour (inputs held for 6 FMU steps of 10 min). Training episodes are random 28-day
 windows of the season; the evaluation runs the whole year. Reward per 10-min step (the agent gets the mean over its
 hour): -(heating HVAC / 4.6 + cooling / 5.4 + lighting, kWh) - `W_COMFORT` x (person-hours of PPD above 10 %).
+With a weather forecast in the observation (`RL_training_forecast.ipynb`, w = 2): 250 kWh and 55 person-h of PPD
+excess, i.e. 0.7 % worse on the training objective (electricity + 2 x PPD excess; winter -4.1 %, summer +3.7 %). No
+clear gain, so the controller keeps the agents without forecast.
+
 Earlier trials with PPO (10-min, then hourly decisions) saved more energy but let PPD > 20 % reach 19.7 % of the
 person-hours, and were replaced by SAC.
 
