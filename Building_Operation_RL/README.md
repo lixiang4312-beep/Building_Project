@@ -19,6 +19,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | `iot/subscriber.py` | Stores sensors and commands in InfluxDB (`base_building`, `controlled_building`). |
 | `iot/RL_comparison.ipynb` | Comparison of the two Control room runs: year and season indicators, months, CO2 bands, one winter and one summer week. Data: `iot/outputs/run_{base,ctrl,cmd}.csv.gz` (the two InfluxDB databases). |
 | `iot/energy_signature.ipynb` | Platform template: daily space heating against outdoor temperature, linear and change-point fits, rules vs RL. |
+| `grafana/Res-Flat2_rules_vs_RL.json` | The Grafana dashboard of the two runs (6 panels: ZONA1 and outdoor temperature, daily heating and cooling, PPD, CO2, RL setpoints, RL blinds and ventilation), exported for import on another platform. |
 
 | | Winter agent | Summer agent |
 |---|---|---|
@@ -172,6 +173,9 @@ Grafana (<http://localhost:3000>, or BMS > Dashboards in the platform) already h
 | CO2 of ZONA1 | as above with `'Zone_Air_CO2_Concentration_ZONA1'` | ppm |
 | RL commands (Controlled only) | `SELECT mean("value") FROM "command" WHERE $timeFilter GROUP BY time($__interval), "point" fill(none)` | (setpoints °C, blinds and vent 0-1, -1 = rule) |
 | Outdoor temperature | `SELECT mean("value") FROM "sensor" WHERE "point" = 'Site_Outdoor_Air_Drybulb_Temperature' AND $timeFilter GROUP BY time($__interval) fill(none)` | °C |
+
+The dashboard built this way is in `grafana/Res-Flat2_rules_vs_RL.json`: Dashboards > New > Import, upload the file and
+choose `InfluxDB Base` and `InfluxDB Controlled` for the two data sources it asks for (time zone UTC, the year 2026).
 
 Meters are stored in J per 10-minute step, hence `/ 3600000` for kWh. Dashboard > Export > Save to file gives a JSON
 that can be kept in the repository.
