@@ -8,6 +8,7 @@ import os
 import shutil
 import tempfile
 import time
+import zipfile
 
 import gymnasium
 import numpy as np
@@ -154,9 +155,20 @@ def reward(values, w_comfort=W_COMFORT):
     return -(energy_kwh(values) + w_comfort * discomfort_ph(values)) * REWARD_SCALE
 
 
+def fmu_with_weather(fmu_source, epw, dest):
+    """Copy of the FMU `fmu_source` with the weather file `epw` inside (the platform's weather swap)."""
+    with zipfile.ZipFile(fmu_source) as src, zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as out:
+        for item in src.infolist():
+            if item.filename != "resources/weather.epw":
+                out.writestr(item, src.read(item.filename))
+        out.write(epw, "resources/weather.epw")
+    return dest
+
+
 class SeasonEnv(gymnasium.Env):
     """One season on its own copy of the FMU. episode_days=None: the whole segments (evaluation);
-    episode_days=N: random N-day windows (training)."""
+    episode_days=N: random N-day windows (training). fmu_source: one FMU, or a list of FMUs
+    (e.g. one per weather year), of which every episode takes one at random."""
 
     def __init__(self, params, fmi_gym, fmu_source, season, first_segment=0, w_comfort=W_COMFORT,
                  episode_days=None, seed=None, forecast_path=None):
@@ -169,9 +181,10 @@ class SeasonEnv(gymnasium.Env):
         self.rng = np.random.default_rng(seed)
         self.home = os.getcwd()             # the FMU changes the working folder
         self.workdir = tempfile.mkdtemp(prefix=f"rl_{season}_")
-        shutil.copy(fmu_source, self.workdir)
+        sources = [fmu_source] if isinstance(fmu_source, str) else list(fmu_source)
+        self.fmu_paths = [shutil.copy(f, self.workdir) for f in sources]
         p = dict(params)
-        p["fmu_path"] = os.path.join(self.workdir, os.path.basename(fmu_source))
+        p["fmu_path"] = self.fmu_paths[0]
         p["action_names"] = list(FMU_INPUTS)
         p["action_min"] = np.full(len(FMU_INPUTS), RULE)
         p["action_max"] = np.array([ACTION_RANGE[n][1] for n in FMU_INPUTS])
@@ -209,6 +222,8 @@ class SeasonEnv(gymnasium.Env):
 
     def reset(self, *, seed=None, options=None):
         start, end = self._next_window()
+        if len(self.fmu_paths) > 1:
+            self.env.parameter["fmu_path"] = self.fmu_paths[self.rng.integers(len(self.fmu_paths))]
         self.env.parameter["fmu_start_time"] = start * DAY
         self.env.parameter["fmu_final_time"] = end * DAY
         self.env.episode_duration = (end - start) * DAY     # fmi_gym computes it once in __init__

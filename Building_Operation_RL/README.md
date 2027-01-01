@@ -15,6 +15,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | `ai/controller.py` | The controller service: hourly decisions of the chosen agents (`models/*_agent.zip`), season from `rl_env.season_of`. |
 | `ai/forecasting.ipynb` | Platform template: ZONA1 air temperature one hour ahead (baseline run), persistence vs Ridge vs gradient boosting; section 7 trains the weather forecast of the agents (`models/forecast_weather.joblib`). |
 | `ai/RL_training_forecast.ipynb` | The SAC training again (w = 2) with the forecast mean outdoor temperature and sun of the next 3 h in the observation, compared with the rules and the agents without forecast. |
+| `ai/RL_training_years.ipynb` | The SAC training again (w = 2) on real weather years (2018-2023), tested on years not used in the training (2024, 2025) against the rules and the agents trained on the typical year. |
 | `devices/gateway.py` | The building's devices on MQTT: 38 sensors, 5 RL inputs, sync handshake. |
 | `iot/subscriber.py` | Stores sensors and commands in InfluxDB (`base_building`, `controlled_building`). |
 | `iot/RL_comparison.ipynb` | Comparison of the two Control room runs: year and season indicators, months, CO2 bands, one winter and one summer week. Data: `iot/outputs/run_{base,ctrl,cmd}.csv.gz` (the two InfluxDB databases). |
@@ -95,6 +96,20 @@ the gateway must send -1 to all 5 inputs in the baseline run.
 3. Run `ai/RL_training_forecast.ipynb` in order: 2 agents of ~18 min, then the whole-year evaluation. It writes
    `ai/models/{winter,summer}_agent_fc_w2.zip`, `ai/models/logs/*_fc_w2_monitor.monitor.csv` and
    `ai/outputs/eval_rl_fc_w2.csv.gz`.
+
+## Training on real weather years
+
+The design phase uses the typical year (`Torino_IT-hour.epw`), the operation phase should use actual weather.
+
+1. Platform, **Weather > Create & edit weather**: place Torino, source Open-Meteo, years 2018 to 2025. Download the 8
+   files from the weather library into the session's `Workspace/ai/weather/` (file names with the year, as the platform
+   gives them). Do not make them the session weather: `Field/` keeps the FMU with the typical year.
+2. Copy `ai/rl_env.py` and `ai/RL_training_years.ipynb` into `Workspace/ai/`, `ai/models/{winter,summer}_agent_w2.zip`
+   into `Workspace/ai/models/`. `Field/` as for the first training.
+3. Run the notebook in order. It puts each year into a copy of the FMU, trains 2 agents (every episode takes a random
+   training year) and runs the rules, the old and the new agents over each test year. It writes
+   `ai/models/{winter,summer}_agent_years_w2.zip`, `ai/models/logs/*_years_w2_monitor.monitor.csv` and
+   `ai/outputs/eval_{2024,2025}_*.csv.gz`.
 
 ## Running it on another computer
 
