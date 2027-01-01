@@ -14,6 +14,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | `field_reference/` | What "Export FMU" produced from `model/Res-Flat2_IDF_9.6_EMSv2_C3_RL.idf` (final design, 1 Jan 2027): `parameters.py`, `export_info.json`, `points.yaml` and the two FMUs (meter outputs already fixed in the idf). The FMUs of the previous design (EMSv1) are in the history, commit 7096957. |
 | `ai/rl_env.py` | Season environments: segments, observation, action -> FMU inputs (-1 for what the season does not control), reward. `controller.py` imports it too. |
 | `ai/RL_training.ipynb` | Training (SAC, parallel FMU copies, w = 1, 2, 4) and evaluation RL vs rules over the whole year, from the platform's `AgentTraining.ipynb`. Data: `ai/outputs/`, agents: `ai/models/`. |
+| `ai/RL_training_ppo.ipynb` | The same training with PPO (w = 2), to compare the two algorithms. Run it after `RL_training.ipynb`, whose saved runs it reads. |
 | `ai/controller.py` | The controller service: hourly decisions of the chosen agents (`models/*_agent.zip`), season from `rl_env.season_of`. |
 | `ai/forecasting.ipynb` | Platform template: ZONA1 air temperature one hour ahead (baseline run), persistence vs Ridge vs gradient boosting; section 7 trains the weather forecast of the agents (`models/forecast_weather.joblib`). |
 | `ai/RL_training_forecast.ipynb` | The SAC training again (w = 2) with the forecast mean outdoor temperature and sun of the next 3 h in the observation, compared with the rules and the agents without forecast. |
@@ -23,7 +24,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | `devices/gateway.py` | The building's devices on MQTT: 38 sensors, 5 RL inputs, sync handshake. |
 | `iot/subscriber.py` | Stores sensors and commands in InfluxDB (`base_building`, `controlled_building`). |
 | `iot/RL_comparison.ipynb` | Comparison of the two Control room runs: year and season indicators, months, CO2 bands, one winter and one summer week. Data: `iot/outputs/run_{base,ctrl,cmd}.csv.gz` (the two InfluxDB databases). |
-| `iot/rules_comparison.ipynb` | Choice of the baseline rules: whole-year runs of B, C, C2 and C3 (seasons, CO2 rule). Data: `iot/outputs/rules/*.csv.gz`. |
+| `iot/rules_comparison.ipynb` | Choice of the baseline rules: whole-year runs of B, C, C2 and C3 (seasons, CO2 rule). Data: `iot/outputs/rules/*.csv.gz`. The Annual run starts the year on a Sunday, the FMU on a Tuesday (the calendar of the idf): the rules run on the FMU (`ai/outputs/eval_rules.csv.gz`), the baseline of the RL study, give slightly different numbers. |
 | `iot/load_runs.py` | Writes the saved runs (`iot/outputs/run_*.csv.gz`) back into InfluxDB, for Grafana on a platform without the runs. |
 | `iot/energy_signature.ipynb` | Platform template: daily space heating against outdoor temperature, linear and change-point fits; weekly heating power against the indoor-outdoor difference and the sun; rules vs RL. |
 | `openhab/conf/` | openHAB panel of the building (things, items, sitemap `simbuilding`): temperature, PPD, CO2 and people of the 4 zones, energy, blinds and RL commands, rules and RL side by side, live from MQTT. |
