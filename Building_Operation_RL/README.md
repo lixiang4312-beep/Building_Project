@@ -64,6 +64,20 @@ With a weather forecast in the observation (`RL_training_forecast.ipynb`, w = 2)
 excess, i.e. 0.7 % worse on the training objective (electricity + 2 x PPD excess; winter -4.1 %, summer +3.7 %). No
 clear gain, so the controller keeps the agents without forecast.
 
+Training on real weather years (`RL_training_years.ipynb`, 2018-2023, w = 2), tested on two years the agents have not
+seen:
+
+| | 2024: rules | RL typical year | RL real years | 2025: rules | RL typical year | RL real years |
+|---|---|---|---|---|---|---|
+| Space heating kWh | 852 | 447 | 441 | 858 | 467 | 473 |
+| Cooling kWh | 214 | 526 | 249 | 269 | 540 | 412 |
+| Equivalent electricity kWh | 324 | 290 | 235 (-27 %) | 335 | 296 | 272 (-19 %) |
+| PPD excess, person-h | 433 | 64 | 50 | 343 | 67 | 61 |
+| PPD > 20 %, % of person-h | 11.3 | 0.6 | 0.6 | 7.7 | 1.3 | 1.2 |
+
+The agents trained on real years are the better ones on both test years. With the weather forecast
+(`RL_training_years_forecast.ipynb`) the objective is 1.7 % and 1.0 % worse: no gain.
+
 Earlier trials with PPO (10-min, then hourly decisions) saved more energy but let PPD > 20 % reach 19.7 % of the
 person-hours, and were replaced by SAC.
 
