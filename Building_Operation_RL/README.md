@@ -18,6 +18,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | `devices/gateway.py` | The building's devices on MQTT: 38 sensors, 5 RL inputs, sync handshake. |
 | `iot/subscriber.py` | Stores sensors and commands in InfluxDB (`base_building`, `controlled_building`). |
 | `iot/RL_comparison.ipynb` | Comparison of the two Control room runs: year and season indicators, months, CO2 bands, one winter and one summer week. Data: `iot/outputs/run_{base,ctrl,cmd}.csv.gz` (the two InfluxDB databases). |
+| `iot/load_runs.py` | Writes the saved runs (`iot/outputs/run_*.csv.gz`) back into InfluxDB, for Grafana on a platform without the runs. |
 | `iot/energy_signature.ipynb` | Platform template: daily space heating against outdoor temperature, linear and change-point fits, rules vs RL. |
 | `grafana/Res-Flat2_rules_vs_RL.json` | The Grafana dashboard of the two runs (6 panels: ZONA1 and outdoor temperature, daily heating and cooling, PPD, CO2, RL setpoints, RL blinds and ventilation), exported for import on another platform. |
 
@@ -176,6 +177,10 @@ Grafana (<http://localhost:3000>, or BMS > Dashboards in the platform) already h
 
 The dashboard built this way is in `grafana/Res-Flat2_rules_vs_RL.json`: Dashboards > New > Import, upload the file and
 choose `InfluxDB Base` and `InfluxDB Controlled` for the two data sources it asks for (time zone UTC, the year 2026).
+
+On a platform without the two runs, load them first: copy `iot/load_runs.py` and `iot/outputs/` into the session's
+`Workspace/iot/`, then BMS > Control room > Services: Start `iot/load_runs.py` (about half a minute, state finished). A
+database that already has data is left as it is.
 
 Meters are stored in J per 10-minute step, hence `/ 3600000` for kWh. Dashboard > Export > Save to file gives a JSON
 that can be kept in the repository.
