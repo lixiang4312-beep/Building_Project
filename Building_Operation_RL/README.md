@@ -142,8 +142,8 @@ The design phase uses the typical year (`Torino_IT-hour.epw`), the operation pha
    `Torino_IT-hour.epw`. Do **not** apply an instrument kit (e.g. "Comfort control"): the model already has its sensors
    and inputs.
 2. Copy the 5 files of `field_reference/` into the platform's `Field/` folder: they are the fixed FMUs and their
-   `parameters.py`. (An "Export FMU" may write the meter outputs with `SystemTimestep` again; if you export, check
-   `ZoneTimestep` in the idf inside the new FMU or fix it with `fix_meter_outputs.py`.) The roles of that export were:
+   `parameters.py`. ("Export FMU" on this idf gives the same files: it keeps the `ZoneTimestep` of the meter
+   outputs. Period: day 0 to 365, no warm-up, 6 steps per hour.) The roles of that export were:
    * the 38 outputs: role *observation*;
    * the 5 inputs: role *action*, ranges `RL_HeatSP` 12-22, `RL_CoolSP` 24-30, `RL_BlindE` / `RL_BlindS` / `RL_NatVent` 0-1.
 
@@ -155,6 +155,24 @@ The design phase uses the typical year (`Torino_IT-hour.epw`), the operation pha
    `WEIGHTS` and `ALGO`. The training loop trains 2 seasons x 3 weights (SAC: ~18 min per agent on the second
    computer). Each agent prints its time; the models go to `Workspace/ai/models/`.
    Then run the evaluation, look at the table and the plot, set `CHOSEN_W` and run the last cell.
+
+### All the trainings in one go
+
+Order: `RL_training`, `RL_training_ppo`, `RL_training_forecast`, `RL_training_years`, `RL_training_years_forecast`,
+`RL_training_seeds` (each reads results of the ones before). 18 agents, about 5.5 hours plus the evaluations.
+
+1. Copy the whole `ai/` folder into the session's `Workspace/ai/`, and the 8 weather files of 2018-2025 into
+   `Workspace/ai/weather/` (see "Training on real weather years").
+2. Close these notebooks in Jupyter, then run in a terminal:
+
+   ```bash
+   docker exec -d -w /home/jovyan/notebooks/ai controller bash -c 'for n in RL_training RL_training_ppo RL_training_forecast RL_training_years RL_training_years_forecast RL_training_seeds; do jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 $n.ipynb || break; done > training.log 2>&1'
+   ```
+
+   The notebooks are saved with their outputs. An error stops the sequence: see `Workspace/ai/training.log`.
+3. Copy the notebooks, `models/` and `outputs/` back into `ai/` (not `weather/` and `training.log`).
+
+All the notebooks after `RL_training` use w = 2: if another weight is chosen there, change `W` in them and run them again.
 
 Speed on the first computer (Apple M4, x86 containers emulated): 5 ms per FMU step when stepping the FMU directly
 (`SeasonEnv.advance`), 44 ms through `fmi_gym.step()`.
