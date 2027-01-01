@@ -7,6 +7,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | File | Content |
 |---|---|
 | `model/Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL.idf` | The model to upload: the rules of C3 plus 5 FMU inputs (`RL_HeatSP`, `RL_CoolSP`, `RL_BlindE`, `RL_BlindS`, `RL_NatVent`) and 38 outputs. An input < 0 (or the EnergyPlus warm-up) leaves the quantity to the rule. |
+| `model/Res-Flat2_IDF_9.6_EMSv2_{B,C,C2,C3}.idf` | The four rule sets to compare, on the final design of the third joint study (lighting 1 W/m²): B original seasons, C legal seasons, C2 and C3 legal seasons with other CO2 tiers. Meter outputs already fixed. The other files and results here are still on the previous design (3 W/m²). |
 | `model/make_rl_idf.py` | How the RL inputs were added to the C3 model (`python make_rl_idf.py in.idf out.idf`); afterwards the 4 `Zone Air System Sensible Cooling Energy` outputs were deleted by hand. |
 | `model/fix_meter_outputs.py` | Applied last (see below): the meter outputs report once per zone time step. |
 | `field_reference/` | What "Export FMU" produced: `parameters.py`, `export_info.json`, `points.yaml` and the two FMUs (meter outputs fixed). |
