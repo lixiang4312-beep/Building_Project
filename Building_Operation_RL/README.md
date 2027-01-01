@@ -6,9 +6,10 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 
 | File | Content |
 |---|---|
-| `model/Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL.idf` | The model to upload: the rules of C3 plus 5 FMU inputs (`RL_HeatSP`, `RL_CoolSP`, `RL_BlindE`, `RL_BlindS`, `RL_NatVent`) and 38 outputs. An input < 0 (or the EnergyPlus warm-up) leaves the quantity to the rule. |
-| `model/Res-Flat2_IDF_9.6_EMSv2_{B,C,C2,C3}.idf` | The four rule sets to compare, on the final design of the third joint study (lighting 1 W/m²): B original seasons, C legal seasons, C2 and C3 legal seasons with other CO2 tiers. Meter outputs already fixed. The other files and results here are still on the previous design (3 W/m²). |
-| `model/make_rl_idf.py` | How the RL inputs were added to the C3 model (`python make_rl_idf.py in.idf out.idf`); afterwards the 4 `Zone Air System Sensible Cooling Energy` outputs were deleted by hand. |
+| `model/Res-Flat2_IDF_9.6_EMSv2_C3_RL.idf` | The model to upload: the rules of C3 on the final design plus 5 FMU inputs (`RL_HeatSP`, `RL_CoolSP`, `RL_BlindE`, `RL_BlindS`, `RL_NatVent`) and 38 outputs. An input < 0 (or the EnergyPlus warm-up) leaves the quantity to the rule. |
+| `model/Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL.idf` | The same on the previous design (lighting 3 W/m²): the model of the RL results below, until the agents are trained again. |
+| `model/Res-Flat2_IDF_9.6_EMSv2_{B,C,C2,C3}.idf` | The four rule sets to compare, on the final design of the third joint study (lighting 1 W/m²): B original seasons, C legal seasons, C2 and C3 legal seasons with other CO2 tiers. Meter outputs already fixed. |
+| `model/make_rl_idf.py` | How the RL inputs were added to the C3 model (`python make_rl_idf.py in.idf out.idf`). |
 | `model/fix_meter_outputs.py` | Applied last (see below): the meter outputs report once per zone time step. |
 | `field_reference/` | What "Export FMU" produced: `parameters.py`, `export_info.json`, `points.yaml` and the two FMUs (meter outputs fixed). |
 | `ai/rl_env.py` | Season environments: segments, observation, action -> FMU inputs (-1 for what the season does not control), reward. `controller.py` imports it too. |
@@ -22,7 +23,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | `devices/gateway.py` | The building's devices on MQTT: 38 sensors, 5 RL inputs, sync handshake. |
 | `iot/subscriber.py` | Stores sensors and commands in InfluxDB (`base_building`, `controlled_building`). |
 | `iot/RL_comparison.ipynb` | Comparison of the two Control room runs: year and season indicators, months, CO2 bands, one winter and one summer week. Data: `iot/outputs/run_{base,ctrl,cmd}.csv.gz` (the two InfluxDB databases). |
-| `iot/rules_comparison.ipynb` | Choice of the baseline rules: whole-year runs of B, C, C2 and C3 (seasons, CO2 rule). Data: `iot/outputs/rules/*.csv.gz`, made before the meter fix (energy too high). |
+| `iot/rules_comparison.ipynb` | Choice of the baseline rules: whole-year runs of B, C, C2 and C3 (seasons, CO2 rule). Data: `iot/outputs/rules/*.csv.gz`. |
 | `iot/load_runs.py` | Writes the saved runs (`iot/outputs/run_*.csv.gz`) back into InfluxDB, for Grafana on a platform without the runs. |
 | `iot/energy_signature.ipynb` | Platform template: daily space heating against outdoor temperature, linear and change-point fits; weekly heating power against the indoor-outdoor difference and the sun; rules vs RL. |
 | `openhab/conf/` | openHAB panel of the building (things, items, sitemap `simbuilding`): temperature, PPD, CO2 and people of the 4 zones, energy, blinds and RL commands, rules and RL side by side, live from MQTT. |
@@ -98,7 +99,6 @@ the whole zone step is added at every HVAC step, i.e. counted several times. Sam
 
 `fix_meter_outputs.py` sets those output variables to `ZoneTimestep`. The idf in `model/` and the FMUs in
 `field_reference/` are fixed (the FMUs by replacing the idf inside them), and all the results above use them.
-The Annual-run results of the rule study (B, C, C2, C3) were read the same way and are too high by the same amounts.
 The design phase is not affected: bdopt reads the EnergyPlus meters directly.
 
 **The FMU inputs must always be sent.** An input the master never sets is 0 for EnergyPlus, not its start value
@@ -137,7 +137,7 @@ The design phase uses the typical year (`Torino_IT-hour.epw`), the operation pha
 
 ## Running it on another computer
 
-1. **New session** on the platform, upload `model/Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL.idf` and the weather file
+1. **New session** on the platform, upload `model/Res-Flat2_IDF_9.6_EMSv2_C3_RL.idf` and the weather file
    `Torino_IT-hour.epw`. Do **not** apply an instrument kit (e.g. "Comfort control"): the model already has its sensors
    and inputs.
 2. Copy the 5 files of `field_reference/` into the platform's `Field/` folder: they are the fixed FMUs and their

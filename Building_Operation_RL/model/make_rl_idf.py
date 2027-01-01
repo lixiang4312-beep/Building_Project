@@ -20,7 +20,7 @@ Usage: python make_rl_idf.py <input.idf> <output.idf>
 import re
 import sys
 
-NAT_VENT_ACH = 5.995434883902138          # design value of the ZoneVentilation objects
+NAT_VENT_ACH = 5.99909773400383          # design value of the ZoneVentilation objects
 INPUTS = ["RL_HeatSP", "RL_CoolSP", "RL_BlindE", "RL_BlindS", "RL_NatVent"]
 EAST = {"Set_Shade_Control_State": "Flat2:Zona1_Wall_2",
         "Set_Shade_Control_State4": "Flat2:Zona2_Wall_2",
@@ -108,6 +108,10 @@ def main(src, dst):
     extra.append(program("RL_NatVent_Override", vent_lines))
     extra.append("EnergyManagementSystem:ProgramCallingManager,\n    RL_NatVent_Override_Manager,\n"
                  "    BeginTimestepBeforePredictor,\n    RL_NatVent_Override;\n")
+
+    # the 4 cooling energy outputs are not used by the agents
+    text = re.sub(r"ExternalInterface:FunctionalMockupUnitExport:From:Variable,[^;]*Zone Air System Sensible Cooling Energy[^;]*;[^\n]*\n",
+                  "", text, flags=re.I)
 
     open(dst, "w", encoding="latin-1").write(text.rstrip("\n") + "\n" + "\n".join(extra))
     print("written", dst)
