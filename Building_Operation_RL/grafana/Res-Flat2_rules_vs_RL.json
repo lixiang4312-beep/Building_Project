@@ -175,7 +175,7 @@
           "resultFormat": "time_series"
         }
       ],
-      "title": "IndoorOperativeTemp [℃]",
+      "title": "ZONA1 Air Temperature [℃]",
       "type": "timeseries"
     },
     {
