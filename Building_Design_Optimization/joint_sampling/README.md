@@ -17,7 +17,7 @@ missing. The other notebooks are how the study got there.
 | 09_Front_refinement | Rolling front search: step 5 of the training data | in Final_study |
 | 10_Hot_water_check | Is the hot water in the heating meter the same for every design? (yes: 857.4 kWh) | conclusion to carry into Final_study |
 | 11_Joint_sampling_3 | Third study: the lighting power as tenth parameter, starting from the designs of the second study | in Final_study |
-| Final_study | The study with ten parameters, the final design and its check | **the result** (to run again with the third study) |
+| Final_study | The study with ten parameters, the final design and its check | **the result** |
 
 `rolling.py` holds the rolling steps (Sobol, rolling LHS, rolling search, rolling front search) and their limits.
 The model, the weather file and the helpers (`comfort.py`, `oat_results.py`, `window_to_wall.py`) are in
