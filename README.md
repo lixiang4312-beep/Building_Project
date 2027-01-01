@@ -1,7 +1,7 @@
 # Building_Project
 
 Design optimisation of the Res-Flat2 model (Turin weather), written for the *Intelligent Building Optimization*
-platform and its bdopt Jupyter. Nine design parameters of the flats, two objectives: the electricity use
+platform and its bdopt Jupyter. Ten design parameters of the flats, two objectives: the electricity use
 (lighting + heating / 4.6 + cooling / 5.4, kWh) and thermal discomfort (share of occupied hours with PPD > 20 %,
 at most 20 %).
 
