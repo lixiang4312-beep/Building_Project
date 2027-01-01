@@ -1,9 +1,9 @@
 {
-  "exported_at": "2026-12-19T21:11:46",
-  "model": "Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL",
+  "exported_at": "2027-01-01T23:37:21",
+  "model": "Res-Flat2_IDF_9.6_EMSv2_C3_RL",
   "timestep": 6,
-  "fmu": "Res_Flat2_IDF_9_6_EMSv1_final_co2v3_RL.fmu",
-  "baseline_fmu": "Res_Flat2_IDF_9_6_EMSv1_final_co2v3_RL_baseline.fmu",
+  "fmu": "Res_Flat2_IDF_9_6_EMSv2_C3_RL.fmu",
+  "baseline_fmu": "Res_Flat2_IDF_9_6_EMSv2_C3_RL_baseline.fmu",
   "baseline_inputs_kept": [
     "RL_HeatSP_FMU",
     "RL_CoolSP_FMU",

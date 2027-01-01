@@ -11,7 +11,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | `model/Res-Flat2_IDF_9.6_EMSv2_{B,C,C2,C3}.idf` | The four rule sets to compare, on the final design of the third joint study (lighting 1 W/m²): B original seasons, C legal seasons, C2 and C3 legal seasons with other CO2 tiers. Meter outputs already fixed. |
 | `model/make_rl_idf.py` | How the RL inputs were added to the C3 model (`python make_rl_idf.py in.idf out.idf`). |
 | `model/fix_meter_outputs.py` | Applied last (see below): the meter outputs report once per zone time step. |
-| `field_reference/` | What "Export FMU" produced: `parameters.py`, `export_info.json`, `points.yaml` and the two FMUs (meter outputs fixed). |
+| `field_reference/` | What "Export FMU" produced from `model/Res-Flat2_IDF_9.6_EMSv2_C3_RL.idf` (final design, 1 Jan 2027): `parameters.py`, `export_info.json`, `points.yaml` and the two FMUs (meter outputs already fixed in the idf). The FMUs of the previous design (EMSv1) are in the history, commit 7096957. |
 | `ai/rl_env.py` | Season environments: segments, observation, action -> FMU inputs (-1 for what the season does not control), reward. `controller.py` imports it too. |
 | `ai/RL_training.ipynb` | Training (SAC, parallel FMU copies, w = 1, 2, 4) and evaluation RL vs rules over the whole year, from the platform's `AgentTraining.ipynb`. Data: `ai/outputs/`, agents: `ai/models/`. |
 | `ai/controller.py` | The controller service: hourly decisions of the chosen agents (`models/*_agent.zip`), season from `rl_env.season_of`. |

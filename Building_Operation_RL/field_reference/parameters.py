@@ -8,7 +8,7 @@ parameter['store_data'] = True
 # fmu parameter
 dtype = np.float64
 parameter['fmu_step_size'] = 600  # s, = 3600 / 6 timesteps per hour of the model
-parameter['fmu_path'] = 'Res_Flat2_IDF_9_6_EMSv1_final_co2v3_RL.fmu'
+parameter['fmu_path'] = 'Res_Flat2_IDF_9_6_EMSv2_C3_RL.fmu'
 parameter['fmu_start_time'] = 0 * 60 * 60 * 24  # day 0, 1 Jan 00:00
 parameter['fmu_warmup_time'] = None  # no fmi_gym warm-up: the controller acts from the start
 parameter['fmu_final_time'] = 365 * 60 * 60 * 24  # day 365, 1 Jan 00:00

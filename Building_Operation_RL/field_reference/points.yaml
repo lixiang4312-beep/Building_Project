@@ -22,7 +22,7 @@
 #   A "# min: TODO (not known from the model)" comment marks a value the model
 #   does not define.
 
-site: {name: "Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL", year: 2026}
+site: {name: "Res-Flat2_IDF_9.6_EMSv2_C3_RL", year: 2027}
 gateway: {sync_timeout_s: 5, command_timeout_steps: 3, heartbeat_steps: 6}
 points:
   - id: zone_mean_air_temperature_zona3
