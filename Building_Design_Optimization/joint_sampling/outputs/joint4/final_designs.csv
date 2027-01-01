@@ -1,0 +1,17 @@
+,Second study,Third study
+External walls thickness _Insulation_.0001,0.1999967619081663,0.19981247351986597
+Roof thickness MW Glass Wool (rolls)_.0001,0.2998247543759632,0.2999778135066343
+Glazing flats,Trp LoE (e2=e5=.1) Clr 3mm/13mm Arg - 1003,Trp LoE (e2=e5=.1) Clr 3mm/13mm Arg - 1003
+Window-to-wall ratio (flats),0.16406158580123098,0.15352526464078378
+Shading outdoor temperature setpoint (flats),18.710101027472458,17.712215722081577
+Natural ventilation air changes per hour,5.995434883902138,5.99909773400383
+Natural ventilation minimum indoor temperature,22.4992487422345,22.5642453582334
+Natural ventilation delta temperature,0.004253516701516677,0.001568406192482645
+Blind slat angle (flats),31.289981620451016,15.216178857633777
+DistrictCooling:Facility [kWh],163.94555366213282,128.7526885549237
+DistrictHeating:Facility [kWh],1137.1629163308892,1168.0253808865339
+InteriorLights:Electricity [kWh],97.13247319443417,36.343953312708386
+Score [kWh],374.7020905467938,314.1056048481324
+PPD>20% [%],3.853793838117751,3.2727358137021847
+Lighting power (flats) [W/m²],3.0,1.0001548679871501
+CO2>1000ppm [%],,0.0
