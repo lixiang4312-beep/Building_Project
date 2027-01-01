@@ -23,6 +23,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | `iot/rules_comparison.ipynb` | Choice of the baseline rules: whole-year runs of B, C, C2 and C3 (seasons, CO2 rule). Data: `iot/outputs/rules/*.csv.gz`, made before the meter fix (energy too high). |
 | `iot/load_runs.py` | Writes the saved runs (`iot/outputs/run_*.csv.gz`) back into InfluxDB, for Grafana on a platform without the runs. |
 | `iot/energy_signature.ipynb` | Platform template: daily space heating against outdoor temperature, linear and change-point fits, rules vs RL. |
+| `openhab/conf/` | openHAB panel of the building (things, items, sitemap `simbuilding`): temperature, PPD, CO2 and people of the 4 zones, energy, blinds and RL commands, rules and RL side by side, live from MQTT. |
 | `grafana/Res-Flat2_rules_vs_RL.json` | The Grafana dashboard of the two runs (6 panels: ZONA1 and outdoor temperature, daily heating and cooling, PPD, CO2, RL setpoints, RL blinds and ventilation), exported for import on another platform. |
 
 | | Winter agent | Summer agent |
@@ -170,6 +171,17 @@ Example query: `SELECT mean(value) FROM sensor WHERE point='Zone_Mean_Air_Temper
 Tested on 2-day runs (days 105-107): every sensor value of both runs stored (289 steps x 38), 49 decisions x 5
 commands; from the second hour on the commands match the offline evaluation (`eval_rl_w2.csv.gz`) within ~0.1.
 Other `.py` files in `Workspace/ai` (e.g. `rl_env.py`) also appear as services: do not start them.
+
+## openHAB panel
+
+1. Copy the three files of `openhab/conf/` into the platform's `openhab/conf/` (same subfolders: `things/`, `items/`,
+   `sitemaps/`). openHAB loads them by itself. Keep the name `simbuilding`: the platform saves these files with the
+   session.
+2. Open <http://localhost:8080/basicui/app?sitemap=simbuilding> and start a run in the Control room, mode *scaled* to
+   follow it by eye. The panel shows the last value received, so it stays empty until the building publishes.
+
+The panel reads the topics of the gateway (`resflat2/<run>/sensor/...`, `resflat2/<run>/tick`) and the commands of the
+controller; it sends nothing. Meters arrive in J per 10-minute step and are shown in kWh.
 
 ## Grafana dashboard
 

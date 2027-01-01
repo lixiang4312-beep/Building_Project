@@ -1,0 +1,73 @@
+// Building > zones and systems > points. Every quantity twice: controlled run (RL) and baseline run (rules).
+Group gResFlat2 "Res-Flat2" <house> ["Building"]
+Group gZONA1 "ZONA1" <corridor> (gResFlat2) ["Room"]
+Group eZONA1 "ZONA1 sensors" (gZONA1) ["Sensor"]
+Group gZONA2 "ZONA2" <corridor> (gResFlat2) ["Room"]
+Group eZONA2 "ZONA2 sensors" (gZONA2) ["Sensor"]
+Group gZONA3 "ZONA3" <corridor> (gResFlat2) ["Room"]
+Group eZONA3 "ZONA3 sensors" (gZONA3) ["Sensor"]
+Group gZONA4 "ZONA4" <corridor> (gResFlat2) ["Room"]
+Group eZONA4 "ZONA4 sensors" (gZONA4) ["Sensor"]
+Group gOutdoor "Outdoor" <sun> (gResFlat2) ["Outdoor"]
+Group eWeather "Weather" (gOutdoor) ["WeatherService"]
+Group eEnergy "Energy meters" <energy> (gResFlat2) ["Equipment"]
+Group eBlinds "Blinds, controlled run (1 = down)" <blinds> (gResFlat2) ["Blinds"]
+Group eController "RL controller (-1 = the rule decides)" (gResFlat2) ["ControlDevice"]
+
+String Clock_Controlled "Time, RL [%s]" <time> (gResFlat2) { channel="mqtt:topic:resflat2Broker:resflat2:clock_controlled" }
+String Clock_Baseline "Time, rules [%s]" <time> (gResFlat2) { channel="mqtt:topic:resflat2Broker:resflat2:clock_baseline" }
+
+Number Outdoor_Temperature "Outdoor temperature [%.1f °C]" <temperature> (eWeather) ["Measurement", "Temperature"] { channel="mqtt:topic:resflat2Broker:resflat2:outdoor_temperature" }
+Number Solar_Direct "Direct solar radiation [%.0f W/m²]" <sun> (eWeather) ["Measurement", "Irradiance"] { channel="mqtt:topic:resflat2Broker:resflat2:solar_direct" }
+
+Number Temp_ZONA1_Controlled "ZONA1 temperature, RL [%.1f °C]" <temperature> (eZONA1) ["Measurement", "Temperature"] { channel="mqtt:topic:resflat2Broker:resflat2:temp_zona1_controlled" }
+Number Temp_ZONA1_Baseline "ZONA1 temperature, rules [%.1f °C]" <temperature> (eZONA1) ["Measurement", "Temperature"] { channel="mqtt:topic:resflat2Broker:resflat2:temp_zona1_baseline" }
+Number PPD_ZONA1_Controlled "ZONA1 PPD, RL [%.0f %%]" <smiley> (eZONA1) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:ppd_zona1_controlled" }
+Number PPD_ZONA1_Baseline "ZONA1 PPD, rules [%.0f %%]" <smiley> (eZONA1) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:ppd_zona1_baseline" }
+Number CO2_ZONA1_Controlled "ZONA1 CO2, RL [%.0f ppm]" <carbondioxide> (eZONA1) ["Measurement", "CO2"] { channel="mqtt:topic:resflat2Broker:resflat2:co2_zona1_controlled" }
+Number CO2_ZONA1_Baseline "ZONA1 CO2, rules [%.0f ppm]" <carbondioxide> (eZONA1) ["Measurement", "CO2"] { channel="mqtt:topic:resflat2Broker:resflat2:co2_zona1_baseline" }
+Number People_ZONA1 "ZONA1 people [%.1f]" <man_1> (eZONA1) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:people_zona1" }
+
+Number Temp_ZONA2_Controlled "ZONA2 temperature, RL [%.1f °C]" <temperature> (eZONA2) ["Measurement", "Temperature"] { channel="mqtt:topic:resflat2Broker:resflat2:temp_zona2_controlled" }
+Number Temp_ZONA2_Baseline "ZONA2 temperature, rules [%.1f °C]" <temperature> (eZONA2) ["Measurement", "Temperature"] { channel="mqtt:topic:resflat2Broker:resflat2:temp_zona2_baseline" }
+Number PPD_ZONA2_Controlled "ZONA2 PPD, RL [%.0f %%]" <smiley> (eZONA2) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:ppd_zona2_controlled" }
+Number PPD_ZONA2_Baseline "ZONA2 PPD, rules [%.0f %%]" <smiley> (eZONA2) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:ppd_zona2_baseline" }
+Number CO2_ZONA2_Controlled "ZONA2 CO2, RL [%.0f ppm]" <carbondioxide> (eZONA2) ["Measurement", "CO2"] { channel="mqtt:topic:resflat2Broker:resflat2:co2_zona2_controlled" }
+Number CO2_ZONA2_Baseline "ZONA2 CO2, rules [%.0f ppm]" <carbondioxide> (eZONA2) ["Measurement", "CO2"] { channel="mqtt:topic:resflat2Broker:resflat2:co2_zona2_baseline" }
+Number People_ZONA2 "ZONA2 people [%.1f]" <man_1> (eZONA2) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:people_zona2" }
+
+Number Temp_ZONA3_Controlled "ZONA3 temperature, RL [%.1f °C]" <temperature> (eZONA3) ["Measurement", "Temperature"] { channel="mqtt:topic:resflat2Broker:resflat2:temp_zona3_controlled" }
+Number Temp_ZONA3_Baseline "ZONA3 temperature, rules [%.1f °C]" <temperature> (eZONA3) ["Measurement", "Temperature"] { channel="mqtt:topic:resflat2Broker:resflat2:temp_zona3_baseline" }
+Number PPD_ZONA3_Controlled "ZONA3 PPD, RL [%.0f %%]" <smiley> (eZONA3) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:ppd_zona3_controlled" }
+Number PPD_ZONA3_Baseline "ZONA3 PPD, rules [%.0f %%]" <smiley> (eZONA3) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:ppd_zona3_baseline" }
+Number CO2_ZONA3_Controlled "ZONA3 CO2, RL [%.0f ppm]" <carbondioxide> (eZONA3) ["Measurement", "CO2"] { channel="mqtt:topic:resflat2Broker:resflat2:co2_zona3_controlled" }
+Number CO2_ZONA3_Baseline "ZONA3 CO2, rules [%.0f ppm]" <carbondioxide> (eZONA3) ["Measurement", "CO2"] { channel="mqtt:topic:resflat2Broker:resflat2:co2_zona3_baseline" }
+Number People_ZONA3 "ZONA3 people [%.1f]" <man_1> (eZONA3) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:people_zona3" }
+
+Number Temp_ZONA4_Controlled "ZONA4 temperature, RL [%.1f °C]" <temperature> (eZONA4) ["Measurement", "Temperature"] { channel="mqtt:topic:resflat2Broker:resflat2:temp_zona4_controlled" }
+Number Temp_ZONA4_Baseline "ZONA4 temperature, rules [%.1f °C]" <temperature> (eZONA4) ["Measurement", "Temperature"] { channel="mqtt:topic:resflat2Broker:resflat2:temp_zona4_baseline" }
+Number PPD_ZONA4_Controlled "ZONA4 PPD, RL [%.0f %%]" <smiley> (eZONA4) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:ppd_zona4_controlled" }
+Number PPD_ZONA4_Baseline "ZONA4 PPD, rules [%.0f %%]" <smiley> (eZONA4) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:ppd_zona4_baseline" }
+Number CO2_ZONA4_Controlled "ZONA4 CO2, RL [%.0f ppm]" <carbondioxide> (eZONA4) ["Measurement", "CO2"] { channel="mqtt:topic:resflat2Broker:resflat2:co2_zona4_controlled" }
+Number CO2_ZONA4_Baseline "ZONA4 CO2, rules [%.0f ppm]" <carbondioxide> (eZONA4) ["Measurement", "CO2"] { channel="mqtt:topic:resflat2Broker:resflat2:co2_zona4_baseline" }
+Number People_ZONA4 "ZONA4 people [%.1f]" <man_1> (eZONA4) ["Measurement"] { channel="mqtt:topic:resflat2Broker:resflat2:people_zona4" }
+
+Number:Energy Heating_Controlled "Heating in the last 10 min, RL [%.3f kWh]" <radiator> (eEnergy) ["Measurement", "Energy"] { channel="mqtt:topic:resflat2Broker:resflat2:heating_controlled", unit="J" }
+Number:Energy Heating_Baseline "Heating in the last 10 min, rules [%.3f kWh]" <radiator> (eEnergy) ["Measurement", "Energy"] { channel="mqtt:topic:resflat2Broker:resflat2:heating_baseline", unit="J" }
+Number:Energy Cooling_Controlled "Cooling in the last 10 min, RL [%.3f kWh]" <climate> (eEnergy) ["Measurement", "Energy"] { channel="mqtt:topic:resflat2Broker:resflat2:cooling_controlled", unit="J" }
+Number:Energy Cooling_Baseline "Cooling in the last 10 min, rules [%.3f kWh]" <climate> (eEnergy) ["Measurement", "Energy"] { channel="mqtt:topic:resflat2Broker:resflat2:cooling_baseline", unit="J" }
+Number:Energy Lights_Controlled "Lights in the last 10 min, RL [%.3f kWh]" <light> (eEnergy) ["Measurement", "Energy"] { channel="mqtt:topic:resflat2Broker:resflat2:lights_controlled", unit="J" }
+Number:Energy Lights_Baseline "Lights in the last 10 min, rules [%.3f kWh]" <light> (eEnergy) ["Measurement", "Energy"] { channel="mqtt:topic:resflat2Broker:resflat2:lights_baseline", unit="J" }
+
+Number Blind_E_Z1 "Blind east ZONA1 [%.0f]" <blinds> (eBlinds) ["Status"] { channel="mqtt:topic:resflat2Broker:resflat2:blind_e_z1" }
+Number Blind_E_Z2 "Blind east ZONA2 [%.0f]" <blinds> (eBlinds) ["Status"] { channel="mqtt:topic:resflat2Broker:resflat2:blind_e_z2" }
+Number Blind_E_Z4 "Blind east ZONA4 [%.0f]" <blinds> (eBlinds) ["Status"] { channel="mqtt:topic:resflat2Broker:resflat2:blind_e_z4" }
+Number Blind_S_Z1W8 "Blind south ZONA1, wall 8 [%.0f]" <blinds> (eBlinds) ["Status"] { channel="mqtt:topic:resflat2Broker:resflat2:blind_s_z1w8" }
+Number Blind_S_Z1W9 "Blind south ZONA1, wall 9 [%.0f]" <blinds> (eBlinds) ["Status"] { channel="mqtt:topic:resflat2Broker:resflat2:blind_s_z1w9" }
+Number Blind_N_Z2 "Blind north ZONA2 [%.0f]" <blinds> (eBlinds) ["Status"] { channel="mqtt:topic:resflat2Broker:resflat2:blind_n_z2" }
+
+Number RL_HeatSP "RL heating setpoint [%.1f °C]" <heating> (eController) ["Status"] { channel="mqtt:topic:resflat2Broker:resflat2:rl_heatsp" }
+Number RL_CoolSP "RL cooling setpoint [%.1f °C]" <climate> (eController) ["Status"] { channel="mqtt:topic:resflat2Broker:resflat2:rl_coolsp" }
+Number RL_BlindE "RL east blinds [%.2f]" <blinds> (eController) ["Status"] { channel="mqtt:topic:resflat2Broker:resflat2:rl_blinde" }
+Number RL_BlindS "RL south blinds [%.2f]" <blinds> (eController) ["Status"] { channel="mqtt:topic:resflat2Broker:resflat2:rl_blinds" }
+Number RL_NatVent "RL natural ventilation [%.2f]" <fan> (eController) ["Status"] { channel="mqtt:topic:resflat2Broker:resflat2:rl_natvent" }

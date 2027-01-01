@@ -1,0 +1,67 @@
+sitemap simbuilding label="Res-Flat2: rules vs RL" {
+    Frame label="Site" {
+        Text item=Clock_Controlled
+        Text item=Clock_Baseline
+        Text item=Outdoor_Temperature
+        Text item=Solar_Direct
+    }
+    Frame label="ZONA1" {
+        Text item=Temp_ZONA1_Controlled valuecolor=[<20="blue", >26="orange", >=20="green"]
+        Text item=Temp_ZONA1_Baseline valuecolor=[<20="blue", >26="orange", >=20="green"]
+        Text item=PPD_ZONA1_Controlled valuecolor=[>20="red", >10="orange", <=10="green"]
+        Text item=PPD_ZONA1_Baseline valuecolor=[>20="red", >10="orange", <=10="green"]
+        Text item=CO2_ZONA1_Controlled valuecolor=[>1200="red", <=1200="green"]
+        Text item=CO2_ZONA1_Baseline valuecolor=[>1200="red", <=1200="green"]
+        Text item=People_ZONA1
+    }
+    Frame label="ZONA2" {
+        Text item=Temp_ZONA2_Controlled valuecolor=[<20="blue", >26="orange", >=20="green"]
+        Text item=Temp_ZONA2_Baseline valuecolor=[<20="blue", >26="orange", >=20="green"]
+        Text item=PPD_ZONA2_Controlled valuecolor=[>20="red", >10="orange", <=10="green"]
+        Text item=PPD_ZONA2_Baseline valuecolor=[>20="red", >10="orange", <=10="green"]
+        Text item=CO2_ZONA2_Controlled valuecolor=[>1200="red", <=1200="green"]
+        Text item=CO2_ZONA2_Baseline valuecolor=[>1200="red", <=1200="green"]
+        Text item=People_ZONA2
+    }
+    Frame label="ZONA3" {
+        Text item=Temp_ZONA3_Controlled valuecolor=[<20="blue", >26="orange", >=20="green"]
+        Text item=Temp_ZONA3_Baseline valuecolor=[<20="blue", >26="orange", >=20="green"]
+        Text item=PPD_ZONA3_Controlled valuecolor=[>20="red", >10="orange", <=10="green"]
+        Text item=PPD_ZONA3_Baseline valuecolor=[>20="red", >10="orange", <=10="green"]
+        Text item=CO2_ZONA3_Controlled valuecolor=[>1200="red", <=1200="green"]
+        Text item=CO2_ZONA3_Baseline valuecolor=[>1200="red", <=1200="green"]
+        Text item=People_ZONA3
+    }
+    Frame label="ZONA4" {
+        Text item=Temp_ZONA4_Controlled valuecolor=[<20="blue", >26="orange", >=20="green"]
+        Text item=Temp_ZONA4_Baseline valuecolor=[<20="blue", >26="orange", >=20="green"]
+        Text item=PPD_ZONA4_Controlled valuecolor=[>20="red", >10="orange", <=10="green"]
+        Text item=PPD_ZONA4_Baseline valuecolor=[>20="red", >10="orange", <=10="green"]
+        Text item=CO2_ZONA4_Controlled valuecolor=[>1200="red", <=1200="green"]
+        Text item=CO2_ZONA4_Baseline valuecolor=[>1200="red", <=1200="green"]
+        Text item=People_ZONA4
+    }
+    Frame label="Energy of the last 10 minutes" {
+        Text item=Heating_Controlled
+        Text item=Heating_Baseline
+        Text item=Cooling_Controlled
+        Text item=Cooling_Baseline
+        Text item=Lights_Controlled
+        Text item=Lights_Baseline
+    }
+    Frame label="Blinds, controlled run (1 = down)" {
+        Text item=Blind_E_Z1
+        Text item=Blind_E_Z2
+        Text item=Blind_E_Z4
+        Text item=Blind_S_Z1W8
+        Text item=Blind_S_Z1W9
+        Text item=Blind_N_Z2
+    }
+    Frame label="RL commands (-1 = the rule decides)" {
+        Text item=RL_HeatSP
+        Text item=RL_CoolSP
+        Text item=RL_BlindE
+        Text item=RL_BlindS
+        Text item=RL_NatVent
+    }
+}
