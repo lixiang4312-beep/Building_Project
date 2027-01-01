@@ -42,7 +42,7 @@ from the platform's tutorials).
 
 ## Building_Design_Optimization/joint_sampling
 
-The joint study with a surrogate model: `Final_study.ipynb` is the result, notebooks 01-09 are how the study got
+The joint study with a surrogate model: `Final_study.ipynb` is the result, the numbered notebooks are how the study got
 there (what each did is in the folder's `README.md`). `rolling.py` holds the rolling steps (Sobol, rolling LHS,
 rolling search, rolling front search) and their stopping limits.
 
