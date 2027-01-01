@@ -34,6 +34,7 @@ used in the joint study:
 | 05 / 06 | Exterior shading: outdoor temperature / horizontal solar setpoint |
 | 07 / 08 / 09 | Natural ventilation: air changes / minimum indoor temperature / delta temperature |
 | 10 | Infiltration air changes |
+| 11 | Lighting power per floor area |
 
 Helpers: `comfort.py` (PPD and PMV shares of the occupied hours), `oat_results.py` (save / read results, energy in
 kWh), `window_to_wall.py` (window-to-wall ratio as a design variable), `explore.py` (surrogate exploration tools
