@@ -17,12 +17,13 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | `ai/RL_training_forecast.ipynb` | The SAC training again (w = 2) with the forecast mean outdoor temperature and sun of the next 3 h in the observation, compared with the rules and the agents without forecast. |
 | `ai/RL_training_years.ipynb` | The SAC training again (w = 2) on real weather years (2018-2023), tested on years not used in the training (2024, 2025) against the rules and the agents trained on the typical year. |
 | `ai/RL_training_years_forecast.ipynb` | The same with the weather forecast in the observation; the forecast model is trained on the same years. Needs the results of `RL_training_years.ipynb`. |
+| `ai/RL_training_seeds.ipynb` | The real-year training repeated with two more random seeds: learning curves with their mean and the rules as baseline, spread of the results. Needs the results of `RL_training_years.ipynb`. |
 | `devices/gateway.py` | The building's devices on MQTT: 38 sensors, 5 RL inputs, sync handshake. |
 | `iot/subscriber.py` | Stores sensors and commands in InfluxDB (`base_building`, `controlled_building`). |
 | `iot/RL_comparison.ipynb` | Comparison of the two Control room runs: year and season indicators, months, CO2 bands, one winter and one summer week. Data: `iot/outputs/run_{base,ctrl,cmd}.csv.gz` (the two InfluxDB databases). |
 | `iot/rules_comparison.ipynb` | Choice of the baseline rules: whole-year runs of B, C, C2 and C3 (seasons, CO2 rule). Data: `iot/outputs/rules/*.csv.gz`, made before the meter fix (energy too high). |
 | `iot/load_runs.py` | Writes the saved runs (`iot/outputs/run_*.csv.gz`) back into InfluxDB, for Grafana on a platform without the runs. |
-| `iot/energy_signature.ipynb` | Platform template: daily space heating against outdoor temperature, linear and change-point fits, rules vs RL. |
+| `iot/energy_signature.ipynb` | Platform template: daily space heating against outdoor temperature, linear and change-point fits; weekly heating power against the indoor-outdoor difference and the sun; rules vs RL. |
 | `openhab/conf/` | openHAB panel of the building (things, items, sitemap `simbuilding`): temperature, PPD, CO2 and people of the 4 zones, energy, blinds and RL commands, rules and RL side by side, live from MQTT. |
 | `grafana/Res-Flat2_rules_vs_RL.json` | The Grafana dashboard of the two runs (6 panels: ZONA1 and outdoor temperature, daily heating and cooling, PPD, CO2, RL setpoints, RL blinds and ventilation), exported for import on another platform. |
 
@@ -129,6 +130,9 @@ The design phase uses the typical year (`Torino_IT-hour.epw`), the operation pha
 4. With the forecast: run `ai/RL_training_years_forecast.ipynb` afterwards, in the same folder. It trains the forecast
    model (`ai/models/forecast_weather_years.joblib`) and 2 agents (`*_agent_years_fc_w2.zip`), and compares them with
    the saved runs of step 3 (`ai/outputs/eval_{2024,2025}_rl_years_fc_w2.csv.gz`).
+5. Several seeds: run `ai/RL_training_seeds.ipynb` in the same folder. It trains 4 more agents (seeds 101 and 201) and
+   writes `ai/models/*_agent_years_w2_s{101,201}.zip`, their logs in `ai/models/logs/` and
+   `ai/outputs/eval_{2024,2025}_rl_years_w2_s{101,201}.csv.gz`.
 
 ## Running it on another computer
 
