@@ -27,7 +27,7 @@ values = {}
 # 2. The control law
 # ===========================================================================
 HERE = os.path.dirname(os.path.abspath(__file__))
-agents = {season: SAC.load(os.path.join(HERE, "models", f"{season}_agent.zip"), device="cpu")
+agents = {season: SAC.load(os.path.join(HERE, "models", f"{season}_agent_years_w2.zip"), device="cpu")
           for season in rl_env.SEASONS}
 
 

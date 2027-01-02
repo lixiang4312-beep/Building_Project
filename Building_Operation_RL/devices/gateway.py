@@ -13,6 +13,7 @@ from building import Building, BuildingStopped
 RUN = os.getenv("SBEP_RUN", "baseline")
 MODE = os.getenv("SBEP_MODE", "fast")
 STEP_SECONDS = float(os.getenv("SBEP_STEP_SECONDS", "1.0"))
+YEAR = 2025      # year of the weather file in use, for the time stamps
 MQTT_BROKER_URL = os.getenv("MQTT_BROKER_URL", "mosquitto")
 MQTT_BROKER_PORT = int(os.getenv("MQTT_BROKER_PORT", "1883"))
 
@@ -87,7 +88,7 @@ def run_gateway():
     client.connect(MQTT_BROKER_URL, MQTT_BROKER_PORT)
     client.loop_start()
     try:
-        with Building(RUN) as b:
+        with Building(RUN, year=YEAR) as b:
             print(f"Run {RUN}, mode {MODE}: {b.steps_total} steps of {b.step_size:g} s", flush=True)
             b.start(dict(commands))
             out = b.read()

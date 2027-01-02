@@ -15,7 +15,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | `ai/rl_env.py` | Season environments: segments, observation, action -> FMU inputs (-1 for what the season does not control), reward. `controller.py` imports it too. |
 | `ai/RL_training.ipynb` | Training (SAC, parallel FMU copies, w = 1, 2, 4) and evaluation RL vs rules over the whole year, from the platform's `AgentTraining.ipynb`. Data: `ai/outputs/`, agents: `ai/models/`. |
 | `ai/RL_training_ppo.ipynb` | The same training with PPO (w = 2), to compare the two algorithms. Run it after `RL_training.ipynb`, whose saved runs it reads. |
-| `ai/controller.py` | The controller service: hourly decisions of the chosen agents (`models/*_agent.zip`), season from `rl_env.season_of`. |
+| `ai/controller.py` | The controller service: hourly decisions of the chosen agents (real weather years, w = 2, without forecast: `models/*_agent_years_w2.zip`), season from `rl_env.season_of`. |
 | `ai/forecasting.ipynb` | Platform template: ZONA1 air temperature one hour ahead (baseline run), persistence vs Ridge vs gradient boosting; section 7 trains the weather forecast of the agents (`models/forecast_weather.joblib`). |
 | `ai/RL_training_forecast.ipynb` | The SAC training again (w = 2) with the forecast mean outdoor temperature and sun of the next 3 h in the observation, compared with the rules and the agents without forecast. |
 | `ai/RL_training_years.ipynb` | The SAC training again (w = 2) on real weather years (2018-2023), tested on years not used in the training (2024, 2025) against the rules and the agents trained on the typical year. |
@@ -66,6 +66,10 @@ Training on real weather years (2018-2023, w = 2), tested on two years the agent
 | PPD > 20 %, % of person-h | 12.2 | 1.2 | 8.4 | 1.9 |
 | Objective | 1167 | 346 ± 9 | 984 | 389 ± 29 |
 
+With the weather forecast in the observation (`RL_training_years_forecast.ipynb`, `RL_training_years_forecast_seeds.ipynb`,
+three seeds) the objective is 339 ± 36 in 2024 and 367 ± 22 in 2025: better with two seeds, worse with one, so there is
+no proven gain. The Control room uses the agents without the forecast.
+
 Other agents, objective with one training each:
 
 | | Typical year | 2024 | 2025 |
@@ -74,7 +78,6 @@ Other agents, objective with one training each:
 | SAC trained on the typical year | 276 | 369 | 383 |
 | PPO trained on the typical year (`RL_training_ppo.ipynb`) | 460 | | |
 | SAC typical year + weather forecast (`RL_training_forecast.ipynb`) | 311 | | |
-| SAC real years + weather forecast (`RL_training_years_forecast.ipynb`) | | 334 | 349 |
 
 ### Control room, previous design
 
@@ -169,7 +172,7 @@ The design phase uses the typical year (`Torino_IT-hour.epw`), the operation pha
    `N_ENVS` (parallel FMU copies, ~0.7 GB of memory each), `TRAIN_DECISIONS` (300 000 hourly decisions per season),
    `WEIGHTS` and `ALGO`. The training loop trains 2 seasons x 3 weights (SAC: ~18 min per agent on the second
    computer). Each agent prints its time; the models go to `Workspace/ai/models/`.
-   Then run the evaluation, look at the table and the plot, set `CHOSEN_W` and run the last cell.
+   Then run the evaluation and look at the table and the plot to choose the weight.
 
 ### All the trainings in one go
 
@@ -208,9 +211,14 @@ InfluxDB (databases `base_building` and `controlled_building`): `sensor,point=<F
 `command,point=<RL input> value=...` at the simulated time, values in FMU units (meters in J per 10-min step).
 Example query: `SELECT mean(value) FROM sensor WHERE point='Zone_Mean_Air_Temperature_ZONA1' GROUP BY time(1h)`.
 
+The runs use the real weather of 2025, a test year of the agents.
+
 1. `Field/` must hold the fixed FMUs (`field_reference/`), `Field/parameters.py` the whole year (start 0, final 365 days).
+   **BMS > Control room > Weather**: press *Use* on the 2025 file of the library (the one of the trainings); the platform
+   puts it into the FMUs of `Field/`. Before training again, put `Torino_IT-hour.epw` back in the same way. For another
+   year change `YEAR` in `devices/gateway.py` (time stamps) and in `iot/RL_comparison.ipynb`.
 2. Copy into the session's `Workspace/`: `devices/gateway.py`, `iot/subscriber.py`, `ai/controller.py`, `ai/rl_env.py`,
-   and the chosen agents `ai/models/winter_agent.zip`, `ai/models/summer_agent.zip`.
+   and the chosen agents `ai/models/winter_agent_years_w2.zip`, `ai/models/summer_agent_years_w2.zip`.
 3. **BMS > Control room > Services**: Start `iot/subscriber.py` (state running, log "Connected, storing ...").
 4. **Baseline run**: Building > Run *baseline*, Mode *fast*, Start. The gateway sends -1 to the 5 inputs (the rules).
    Wait for "finished". The subscriber's log prints the simulated date once a week.
@@ -219,11 +227,11 @@ Example query: `SELECT mean(value) FROM sensor WHERE point='Zone_Mean_Air_Temper
    the 5 inputs once a week. Wait for "finished", then Stop the controller and the subscriber.
 7. The data of the two runs are in `base_building` and `controlled_building` (Grafana data sources of the same name).
    Copy `iot/RL_comparison.ipynb` into the session's `Workspace/iot/` and run it: energy, comfort (PPD) and CO2 of
-   both runs. Its results should agree with the training's evaluation (equivalent electricity 279 / 255 kWh,
-   PPD excess 286 / 51 person-h); on the evaluation CSVs it gives exactly those.
+   both runs. Its results should agree with the training's evaluation of 2025 (equivalent electricity about 276 / 214 kWh,
+   PPD excess 354 / 87 person-h).
 
 Tested on 2-day runs (days 105-107): every sensor value of both runs stored (289 steps x 38), 49 decisions x 5
-commands; from the second hour on the commands match the offline evaluation (`eval_rl_w2.csv.gz`) within ~0.1.
+commands; from the second hour on the commands match the offline evaluation within ~0.1 (previous design).
 Other `.py` files in `Workspace/ai` (e.g. `rl_env.py`) also appear as services: do not start them.
 
 ## openHAB panel
@@ -244,7 +252,7 @@ Grafana (<http://localhost:3000>, or BMS > Dashboards in the platform) already h
 `.env`.
 
 1. Dashboards > New > New dashboard > Add visualization, data source `InfluxDB Base`.
-2. Time range (top right): from `2026-01-01 00:00:00` to `2027-01-01 00:00:00`, the simulated year of the runs
+2. Time range (top right): from `2025-01-01 00:00:00` to `2026-01-01 00:00:00`, the simulated year of the runs
    (time stamps carry the year the runs were made).
 3. In the query, switch to the raw editor (pencil icon) and paste one query of the table below.
 4. Add a second query (B) with the data source `InfluxDB Controlled` and the same text, so both runs are on one
@@ -262,7 +270,7 @@ Grafana (<http://localhost:3000>, or BMS > Dashboards in the platform) already h
 | Outdoor temperature | `SELECT mean("value") FROM "sensor" WHERE "point" = 'Site_Outdoor_Air_Drybulb_Temperature' AND $timeFilter GROUP BY time($__interval) fill(none)` | °C |
 
 The dashboard built this way is in `grafana/Res-Flat2_rules_vs_RL.json`: Dashboards > New > Import, upload the file and
-choose `InfluxDB Base` and `InfluxDB Controlled` for the two data sources it asks for (time zone UTC, the year 2026).
+choose `InfluxDB Base` and `InfluxDB Controlled` for the two data sources it asks for (time zone UTC, the year 2025).
 
 On a platform without the two runs, load them first: copy `iot/load_runs.py` and `iot/outputs/` into the session's
 `Workspace/iot/`, then BMS > Control room > Services: Start `iot/load_runs.py` (about half a minute, state finished). A
