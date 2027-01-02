@@ -14,9 +14,10 @@ original model.
 Operation phase: two RL agents (winter, summer) control the heating / cooling setpoints, the east and south blinds
 and the natural ventilation, compared with the model's own rules. They were trained on the FMU of the model
 (`ai/RL_training.ipynb`), then run in the platform's Control room through MQTT (`devices/gateway.py`,
-`ai/controller.py`, `iot/subscriber.py` into InfluxDB) for a whole year against the rules. Over the year RL uses
-8.3 % less equivalent electricity (255.4 vs 278.5 kWh) and cuts the person-hours of PPD above 10 % by 84 %
-(`iot/RL_comparison.ipynb`). `iot/energy_signature.ipynb` and `ai/forecasting.ipynb` are the platform's analysis
+`ai/controller.py`, `iot/subscriber.py` into InfluxDB) for a whole year against the rules
+(`iot/RL_comparison.ipynb`, still on the previous design). On two real weather years not used in the training, 2024
+and 2025, the agents use 33 % and 25 % less equivalent electricity than the rules and cut the PPD excess by 81 % and
+74 % (mean of three seeds). `iot/energy_signature.ipynb` and `ai/forecasting.ipynb` are the platform's analysis
 templates applied to the two runs. See `Building_Operation_RL/README.md` for the files, the results and how to run
 everything again.
 

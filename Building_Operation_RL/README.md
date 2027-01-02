@@ -7,7 +7,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | File | Content |
 |---|---|
 | `model/Res-Flat2_IDF_9.6_EMSv2_C3_RL.idf` | The model to upload: the rules of C3 on the final design plus 5 FMU inputs (`RL_HeatSP`, `RL_CoolSP`, `RL_BlindE`, `RL_BlindS`, `RL_NatVent`) and 38 outputs. An input < 0 (or the EnergyPlus warm-up) leaves the quantity to the rule. |
-| `model/Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL.idf` | The same on the previous design (lighting 3 W/m²): the model of the RL results below, until the agents are trained again. |
+| `model/Res-Flat2_IDF_9.6_EMSv1_final_co2v3_RL.idf` | The same on the previous design (lighting 3 W/m²): the model of the Control room results below, until those are run again. |
 | `model/Res-Flat2_IDF_9.6_EMSv2_{B,C,C2,C3}.idf` | The four rule sets to compare, on the final design of the third joint study (lighting 1 W/m²): B original seasons, C legal seasons, C2 and C3 legal seasons with other CO2 tiers. Meter outputs already fixed. |
 | `model/make_rl_idf.py` | How the RL inputs were added to the C3 model (`python make_rl_idf.py in.idf out.idf`). |
 | `model/fix_meter_outputs.py` | Applied last (see below): the meter outputs report once per zone time step. |
@@ -37,6 +37,47 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 
 ## Results
 
+Training (`RL_training.ipynb`, SAC, whole-year evaluation, same weather as the training), final design:
+
+| | Rules C3 | RL w=1 | RL w=2 (chosen) | RL w=4 |
+|---|---|---|---|---|
+| Space heating kWh | 569 | 240 | 247 | 290 |
+| Cooling kWh | 313 | 378 | 470 | 674 |
+| Lighting kWh | 35 | 34 | 35 | 35 |
+| Equivalent electricity kWh (heating / 4.6 + cooling / 5.4 + lighting) | 217 | 156 | 176 (-19 %) | 223 |
+| PPD excess, person-h | 286 | 80 | 50 (-82 %) | 41 |
+| PPD > 20 %, % of person-h | 4.4 | 0.3 | 0.1 | 0.3 |
+
+The agents decide once per hour (inputs held for 6 FMU steps of 10 min). Training episodes are random 28-day
+windows of the season; the evaluation runs the whole year. Reward per 10-min step (the agent gets the mean over its
+hour): -(heating HVAC / 4.6 + cooling / 5.4 + lighting, kWh) - `W_COMFORT` x (person-hours of PPD above 10 %).
+The objective below is the same sum over the year, electricity + 2 x PPD excess (lower is better).
+
+Training on real weather years (2018-2023, w = 2), tested on two years the agents have not seen. Agents of
+`RL_training_years.ipynb` and `RL_training_seeds.ipynb`, mean ± standard deviation of three random seeds:
+
+| | 2024: rules | RL | 2025: rules | RL |
+|---|---|---|---|---|
+| Space heating kWh | 899 | 478 ± 13 | 901 | 499 ± 15 |
+| Cooling kWh | 188 | 227 ± 31 | 242 | 345 ± 39 |
+| Equivalent electricity kWh | 265 | 179 ± 2 (-33 %) | 276 | 206 ± 7 (-25 %) |
+| PPD excess, person-h | 451 | 84 ± 5 (-81 %) | 354 | 92 ± 15 (-74 %) |
+| PPD > 20 %, % of person-h | 12.2 | 1.2 | 8.4 | 1.9 |
+| Objective | 1167 | 346 ± 9 | 984 | 389 ± 29 |
+
+Other agents, objective with one training each:
+
+| | Typical year | 2024 | 2025 |
+|---|---|---|---|
+| Rules C3 | 789 | 1167 | 984 |
+| SAC trained on the typical year | 276 | 369 | 383 |
+| PPO trained on the typical year (`RL_training_ppo.ipynb`) | 460 | | |
+| SAC typical year + weather forecast (`RL_training_forecast.ipynb`) | 311 | | |
+| SAC real years + weather forecast (`RL_training_years_forecast.ipynb`) | | 334 | 349 |
+
+### Control room, previous design
+
+These results are still on the previous design (lighting 3 W/m²) and its agents; they are to be run again.
 Whole year in the Control room (`RL_comparison.ipynb`), same weather, rules vs the chosen agents (w = 2):
 
 | | Rules C3 | RL |
@@ -53,38 +94,6 @@ Energy signature (`energy_signature.ipynb`, heating season): RL needs heating be
 12.8 °C and 0.51 instead of 0.79 kWh/day per degree below it. Forecasting (`forecasting.ipynb`): gradient boosting
 predicts ZONA1 one hour ahead with MAE 0.111 °C against 0.158 °C for persistence on 73 test days.
 
-Training (`RL_training.ipynb`, SAC, whole-year evaluation, same weather as the training):
-
-| | Rules C3 | RL w=1 | RL w=2 (chosen) | RL w=4 |
-|---|---|---|---|---|
-| Equivalent electricity kWh | 279 | 232 | 255 | 278 |
-| PPD excess, person-h | 286 | 89 | 51 | 40 |
-| PPD > 20 %, % of person-h | 4.3 | 0.11 | 0.19 | 0.30 |
-
-The agents decide once per hour (inputs held for 6 FMU steps of 10 min). Training episodes are random 28-day
-windows of the season; the evaluation runs the whole year. Reward per 10-min step (the agent gets the mean over its
-hour): -(heating HVAC / 4.6 + cooling / 5.4 + lighting, kWh) - `W_COMFORT` x (person-hours of PPD above 10 %).
-With a weather forecast in the observation (`RL_training_forecast.ipynb`, w = 2): 250 kWh and 55 person-h of PPD
-excess, i.e. 0.7 % worse on the training objective (electricity + 2 x PPD excess; winter -4.1 %, summer +3.7 %). No
-clear gain, so the controller keeps the agents without forecast.
-
-Training on real weather years (`RL_training_years.ipynb`, 2018-2023, w = 2), tested on two years the agents have not
-seen:
-
-| | 2024: rules | RL typical year | RL real years | 2025: rules | RL typical year | RL real years |
-|---|---|---|---|---|---|---|
-| Space heating kWh | 852 | 447 | 441 | 858 | 467 | 473 |
-| Cooling kWh | 214 | 526 | 249 | 269 | 540 | 412 |
-| Equivalent electricity kWh | 324 | 290 | 235 (-27 %) | 335 | 296 | 272 (-19 %) |
-| PPD excess, person-h | 433 | 64 | 50 | 343 | 67 | 61 |
-| PPD > 20 %, % of person-h | 11.3 | 0.6 | 0.6 | 7.7 | 1.3 | 1.2 |
-
-The agents trained on real years are the better ones on both test years. With the weather forecast
-(`RL_training_years_forecast.ipynb`) the objective is 1.7 % and 1.0 % worse: no gain.
-
-Earlier trials with PPO (10-min, then hourly decisions) saved more energy but let PPD > 20 % reach 19.7 % of the
-person-hours, and were replaced by SAC.
-
 ## Meter outputs: fixed on 20 Dec 2026
 
 The platform reads every meter through an EMS sensor and an `EnergyManagementSystem:OutputVariable` with
@@ -98,8 +107,10 @@ the whole zone step is added at every HVAC step, i.e. counted several times. Sam
 | Lights | 99.5 | 131.6 | 99.5 |
 | Hot water | 857.4 | 1246.6 | 857.4 |
 
+(previous design, lighting 3 W/m²)
+
 `fix_meter_outputs.py` sets those output variables to `ZoneTimestep`. The idf in `model/` and the FMUs in
-`field_reference/` are fixed (the FMUs by replacing the idf inside them), and all the results above use them.
+`field_reference/` are fixed (the FMUs by replacing the idf inside them), and all the results use them.
 The design phase is not affected: bdopt reads the EnergyPlus meters directly.
 
 **The FMU inputs must always be sent.** An input the master never sets is 0 for EnergyPlus, not its start value
