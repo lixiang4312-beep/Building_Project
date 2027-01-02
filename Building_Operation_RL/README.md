@@ -21,6 +21,7 @@ Every notebook is saved with its outputs and the data it reads are in the `outpu
 | `ai/RL_training_years.ipynb` | The SAC training again (w = 2) on real weather years (2018-2023), tested on years not used in the training (2024, 2025) against the rules and the agents trained on the typical year. |
 | `ai/RL_training_years_forecast.ipynb` | The same with the weather forecast in the observation; the forecast model is trained on the same years. Needs the results of `RL_training_years.ipynb`. |
 | `ai/RL_training_seeds.ipynb` | The real-year training repeated with two more random seeds: learning curves with their mean and the rules as baseline, spread of the results. Needs the results of `RL_training_years.ipynb`. |
+| `ai/RL_training_years_forecast_seeds.ipynb` | The same two seeds for the agents with the weather forecast: three seeds with the forecast against three without. Needs the results of the three notebooks above. |
 | `devices/gateway.py` | The building's devices on MQTT: 38 sensors, 5 RL inputs, sync handshake. |
 | `iot/subscriber.py` | Stores sensors and commands in InfluxDB (`base_building`, `controlled_building`). |
 | `iot/RL_comparison.ipynb` | Comparison of the two Control room runs: year and season indicators, months, CO2 bands, one winter and one summer week. Data: `iot/outputs/run_{base,ctrl,cmd}.csv.gz` (the two InfluxDB databases). |
@@ -146,6 +147,9 @@ The design phase uses the typical year (`Torino_IT-hour.epw`), the operation pha
 5. Several seeds: run `ai/RL_training_seeds.ipynb` in the same folder. It trains 4 more agents (seeds 101 and 201) and
    writes `ai/models/*_agent_years_w2_s{101,201}.zip`, their logs in `ai/models/logs/` and
    `ai/outputs/eval_{2024,2025}_rl_years_w2_s{101,201}.csv.gz`.
+6. Several seeds with the forecast: run `ai/RL_training_years_forecast_seeds.ipynb` last, in the same folder. It trains
+   4 agents (`*_agent_years_fc_w2_s{101,201}.zip`) and writes
+   `ai/outputs/eval_{2024,2025}_rl_years_fc_w2_s{101,201}.csv.gz`.
 
 ## Running it on another computer
 
@@ -170,14 +174,15 @@ The design phase uses the typical year (`Torino_IT-hour.epw`), the operation pha
 ### All the trainings in one go
 
 Order: `RL_training`, `RL_training_ppo`, `RL_training_forecast`, `RL_training_years`, `RL_training_years_forecast`,
-`RL_training_seeds` (each reads results of the ones before). 18 agents, about 5.5 hours plus the evaluations.
+`RL_training_seeds`, `RL_training_years_forecast_seeds` (each reads results of the ones before). 22 agents, about
+6.5 hours plus the evaluations.
 
 1. Copy the whole `ai/` folder into the session's `Workspace/ai/`, and the 8 weather files of 2018-2025 into
    `Workspace/ai/weather/` (see "Training on real weather years").
 2. Close these notebooks in Jupyter, then run in a terminal:
 
    ```bash
-   docker exec -d -w /home/jovyan/notebooks/ai controller bash -c 'for n in RL_training RL_training_ppo RL_training_forecast RL_training_years RL_training_years_forecast RL_training_seeds; do jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 $n.ipynb || break; done > training.log 2>&1'
+   docker exec -d -w /home/jovyan/notebooks/ai controller bash -c 'for n in RL_training RL_training_ppo RL_training_forecast RL_training_years RL_training_years_forecast RL_training_seeds RL_training_years_forecast_seeds; do jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 $n.ipynb || break; done > training.log 2>&1'
    ```
 
    The notebooks are saved with their outputs. An error stops the sequence: see `Workspace/ai/training.log`.
